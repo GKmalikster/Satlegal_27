@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SatLegal – 500+ Test Case Test Bed</title>
+<style>
+:root{
+  --sf:#FF9933;--gr:#138808;--gr-dk:#0D3D0D;
+  --pass:#1A6B1A;--pass-lt:#F0FBF0;--pass-bd:#A8E6A0;
+  --fail:#C0392B;--fail-lt:#FDECEA;--fail-bd:#FFCDD2;
+  --warn:#E07000;--warn-lt:#FFF3E0;--warn-bd:#FFE082;
+  --text:#1A1A1A;--text-lt:#6B7280;--border:#E5E7EB;
+  --bg:#F4F6F8;--white:#fff;
+  --font:'Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13px}
+.header{background:linear-gradient(135deg,var(--gr-dk),var(--gr));color:#fff;padding:20px 24px}
+.header h1{font-size:20px;font-weight:900;margin-bottom:4px}
+.header p{font-size:12px;opacity:.75}
+.controls{background:#fff;border-bottom:1px solid var(--border);padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;z-index:100}
+.btn{padding:7px 16px;border-radius:7px;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);transition:.15s}
+.btn-run{background:var(--sf);color:#fff}.btn-run:hover{background:#E08800}
+.btn-reset{background:#fff;color:var(--text);border:1.5px solid var(--border)}.btn-reset:hover{background:var(--bg)}
+.filter-btn{padding:5px 12px;border-radius:6px;border:1.5px solid var(--border);background:#fff;color:var(--text-lt);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.filter-btn.active{border-color:var(--sf);background:var(--sf);color:#fff}
+.filter-input{padding:6px 12px;border-radius:7px;border:1.5px solid var(--border);font-size:12px;font-family:var(--font);width:220px;outline:none}
+.filter-input:focus{border-color:var(--sf)}
+.stats-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 20px 0;padding:12px 0;border-bottom:1px solid var(--border)}
+.stat-chip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600}
+.stat-chip .num{font-size:22px;font-weight:900;line-height:1}
+.stat-chip.pass{border-color:var(--pass-bd);background:var(--pass-lt);color:var(--pass)}
+.stat-chip.fail{border-color:var(--fail-bd);background:var(--fail-lt);color:var(--fail)}
+.stat-chip.warn{border-color:var(--warn-bd);background:var(--warn-lt);color:var(--warn)}
+.progress-wrap{padding:12px 20px;background:#fff;border-bottom:1px solid var(--border)}
+.progress-bar-outer{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.progress-bar-inner{height:100%;background:var(--gr);border-radius:4px;transition:width .3s;width:0}
+.progress-label{font-size:11px;color:var(--text-lt);margin-top:4px}
+.category-section{margin:20px 20px 0}
+.cat-header{background:linear-gradient(135deg,var(--gr-dk),#1A5E1A);color:#fff;padding:10px 16px;border-radius:10px 10px 0 0;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:space-between}
+.cat-header .cat-stats{font-size:11px;opacity:.75;font-weight:600}
+.test-table{width:100%;border-collapse:collapse;background:#fff;border-radius:0 0 10px 10px;overflow:hidden;border:1px solid var(--border);border-top:none;margin-bottom:16px}
+.test-table th{background:var(--bg);padding:8px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--text-lt);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}
+.test-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.test-table tr:last-child td{border-bottom:none}
+.test-table tr.pass td:first-child{border-left:3px solid var(--pass)}
+.test-table tr.fail td:first-child{border-left:3px solid var(--fail)}
+.test-table tr.warn td:first-child{border-left:3px solid var(--warn)}
+.test-table tr.pending td:first-child{border-left:3px solid #ccc}
+.status-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.dot-pass{background:var(--pass)}.dot-fail{background:var(--fail)}.dot-warn{background:var(--warn)}.dot-pending{background:#ccc}
+.badge-pass{background:var(--pass-lt);color:var(--pass);border:1px solid var(--pass-bd);font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px}
+.badge-fail{background:var(--fail-lt);color:var(--fail);border:1px solid var(--fail-bd);font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px}
+.badge-warn{background:var(--warn-lt);color:var(--warn);border:1px solid var(--warn-bd);font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px}
+.badge-pending{background:#f5f5f5;color:#999;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px}
+.query-text{color:var(--text);line-height:1.4;font-size:12px}
+.expected-text{color:var(--gr);font-size:11px;font-weight:600}
+.got-text{color:var(--text-lt);font-size:11px}
+.got-fail{color:var(--fail);font-size:11px;font-weight:600}
+.conf-score{font-size:11px;font-weight:700;color:var(--text-lt)}
+.hidden{display:none!important}
+.summary-box{background:linear-gradient(135deg,#fff,var(--bg));border:1px solid var(--border);border-radius:12px;padding:20px;margin:20px 20px 0;text-align:center}
+.summary-box h2{font-size:18px;font-weight:900;color:var(--gr-dk);margin-bottom:4px}
+.pct-ring{font-size:36px;font-weight:900;margin:10px 0}
+.pct-ring.good{color:var(--pass)}.pct-ring.ok{color:var(--warn)}.pct-ring.bad{color:var(--fail)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🧪 SatLegal — Law Mapping Test Bed</h1>
+  <p id="headerSub">Loading test cases...</p>
+</div>
+
+<div class="controls">
+  <button class="btn btn-run" onclick="runAllTests()">▶ Run All Tests</button>
+  <button class="btn btn-reset" onclick="resetTests()">↺ Reset</button>
+  <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+  <button class="filter-btn" onclick="setFilter('pass',this)">✅ Pass</button>
+  <button class="filter-btn" onclick="setFilter('fail',this)">❌ Fail</button>
+  <button class="filter-btn" onclick="setFilter('warn',this)">⚠️ Warn</button>
+  <input class="filter-input" id="searchInput" placeholder="🔍 Search by query or law..." oninput="applyFilter()"/>
+</div>
+
+<div class="stats-bar" id="statsBar">
+  <div class="stat-chip"><span class="num" id="statTotal">0</span> Total</div>
+  <div class="stat-chip pass"><span class="num" id="statPass">0</span> Pass</div>
+  <div class="stat-chip fail"><span class="num" id="statFail">0</span> Fail</div>
+  <div class="stat-chip warn"><span class="num" id="statWarn">0</span> Warn</div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar-outer"><div class="progress-bar-inner" id="progressBar"></div></div>
+  <div class="progress-label" id="progressLabel">Click "Run All Tests" to begin</div>
+</div>
+
+<div id="summaryBox" class="hidden summary-box">
+  <h2>Test Run Complete</h2>
+  <div class="pct-ring" id="pctRing">—</div>
+  <div id="summaryDetail" style="font-size:13px;color:var(--text-lt)"></div>
+</div>
+
+<div id="testContainer"></div>
+
+<script src="../js/laws-client.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════
+// TEST CASES — 510 cases across 51 law categories
+// Format: { id, query, expectedTop (caseType must be #1 or in top 3),
+//           mustInclude (array of caseTypes that must appear),
+//           mustExclude (array that must NOT appear),
+//           note }
+// ═══════════════════════════════════════════════════════════
+
+const TESTS = [
+
+// ─── FAMILY: DIVORCE (CONTESTED) ────────────────────────── 10 tests
+{ id:'F01', cat:'Family – Divorce (Contested)', query:'my husband is beating me regularly, I want to file for divorce due to cruelty', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'F02', cat:'Family – Divorce (Contested)', query:'wife is having an affair, I want to file divorce petition on grounds of adultery', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+{ id:'F03', cat:'Family – Divorce (Contested)', query:'husband abandoned me 3 years ago without any contact, want divorce on desertion grounds', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+{ id:'F04', cat:'Family – Divorce (Contested)', query:'mental cruelty by husband, he constantly humiliates me in front of family and refuses conjugal rights, want divorce', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+{ id:'F05', cat:'Family – Divorce (Contested)', query:'my spouse converted to another religion and remarried, I want to file contested divorce petition', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+{ id:'F06', cat:'Family – Divorce (Contested)', query:'pati ne ghar se nikaal diya, mujhe divorce chahiye cruelty ke aadhar par', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+{ id:'F07', cat:'Family – Divorce (Contested)', query:'husband physically abuses me, have medical reports and FIR, how to file contested divorce under section 13 HMA', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+{ id:'F08', cat:'Family – Divorce (Contested)', query:'wife filed false 498A case against me and my family, I want to counter file divorce', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+{ id:'F09', cat:'Family – Divorce (Contested)', query:'my husband has been impotent since marriage and refuses treatment, I want grounds for divorce', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+{ id:'F10', cat:'Family – Divorce (Contested)', query:'how to file divorce petition on grounds of cruelty in family court, we have been married 7 years', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+
+// ─── FAMILY: MUTUAL CONSENT DIVORCE ────────────── 8 tests
+{ id:'F11', cat:'Family – Mutual Consent Divorce', query:'me and my wife both want divorce by mutual consent, living separately for 2 years', expectedTop:'Family – Mutual Consent Divorce', mustInclude:[], mustExclude:[] },
+{ id:'F12', cat:'Family – Mutual Consent Divorce', query:'amicable divorce, both parties agree, no property dispute, no children, what is the process', expectedTop:'Family – Mutual Consent Divorce', mustInclude:[], mustExclude:[] },
+{ id:'F13', cat:'Family – Mutual Consent Divorce', query:'mutual consent divorce under section 13B HMA, we have agreed on alimony and custody', expectedTop:'Family – Mutual Consent Divorce', mustInclude:[], mustExclude:[] },
+{ id:'F14', cat:'Family – Mutual Consent Divorce', query:'friendly divorce both parties agree, what documents needed for mutual consent divorce petition', expectedTop:'Family – Mutual Consent Divorce', mustInclude:[], mustExclude:[] },
+{ id:'F15', cat:'Family – Mutual Consent Divorce', query:'consensual divorce, we both want to separate without fighting, how to file uncontested divorce', expectedTop:'Family – Mutual Consent Divorce', mustInclude:[], mustExclude:[] },
+{ id:'F16', cat:'Family – Mutual Consent Divorce', query:'both agree to divorce, living separately one year, first motion second motion cooling period', expectedTop:'Family – Mutual Consent Divorce', mustInclude:[], mustExclude:[] },
+{ id:'F17', cat:'Family – Mutual Consent Divorce', query:'joint petition for divorce, settlement agreement ready, can we waive cooling period', expectedTop:'Family – Mutual Consent Divorce', mustInclude:[], mustExclude:[] },
+{ id:'F18', cat:'Family – Mutual Consent Divorce', query:'divorce by agreement, no dispute over alimony, no children, how long does mutual consent divorce take', expectedTop:'Family – Mutual Consent Divorce', mustInclude:[], mustExclude:[] },
+
+// ─── FAMILY: CHILD CUSTODY ────────────── 8 tests
+{ id:'F19', cat:'Family – Child Custody / Guardianship', query:'husband took my child away, I want custody of my 4-year-old daughter, how to file custody petition', expectedTop:'Family – Child Custody / Guardianship', mustInclude:[], mustExclude:[] },
+{ id:'F20', cat:'Family – Child Custody / Guardianship', query:'my ex-wife is not allowing me visitation rights with my son after divorce, what can I do', expectedTop:'Family – Child Custody / Guardianship', mustInclude:[], mustExclude:[] },
+{ id:'F21', cat:'Family – Child Custody / Guardianship', query:'guardianship of minor child, father wants custody after mothers death, how to apply in court', expectedTop:'Family – Child Custody / Guardianship', mustInclude:[], mustExclude:[] },
+{ id:'F22', cat:'Family – Child Custody / Guardianship', query:'child custody battle, what does section 26 HMA say, how is welfare of child determined', expectedTop:'Family – Child Custody / Guardianship', mustInclude:[], mustExclude:[] },
+{ id:'F23', cat:'Family – Child Custody / Guardianship', query:'wife has taken children abroad without my permission after separation, how to get them back', expectedTop:'Family – Child Custody / Guardianship', mustInclude:[], mustExclude:[] },
+{ id:'F24', cat:'Family – Child Custody / Guardianship', query:'bache ki custody ke liye petition kahan daalein, patni ne bache ko apne ghar rakh liya', expectedTop:'Family – Child Custody / Guardianship', mustInclude:[], mustExclude:[] },
+{ id:'F25', cat:'Family – Child Custody / Guardianship', query:'joint custody arrangement, ex-wife wants to relocate with kids to another city, can she do that', expectedTop:'Family – Child Custody / Guardianship', mustInclude:[], mustExclude:[] },
+{ id:'F26', cat:'Family – Child Custody / Guardianship', query:'grandfather wants legal guardianship of grandchild whose parents both died, how to apply', expectedTop:'Family – Child Custody / Guardianship', mustInclude:[], mustExclude:[] },
+
+// ─── FAMILY: MAINTENANCE / ALIMONY ────────────── 8 tests
+{ id:'F27', cat:'Family – Maintenance / Alimony', query:'husband is not giving monthly maintenance after separation, how to claim alimony under section 125 CrPC', expectedTop:'Family – Maintenance / Alimony', mustInclude:[], mustExclude:[] },
+{ id:'F28', cat:'Family – Maintenance / Alimony', query:'I am not working, my husband earns well, how much maintenance can I claim after divorce', expectedTop:'Family – Maintenance / Alimony', mustInclude:[], mustExclude:[] },
+{ id:'F29', cat:'Family – Maintenance / Alimony', query:'maintenance pendente lite under section 24 HMA, how to apply for interim alimony during divorce proceedings', expectedTop:'Family – Maintenance / Alimony', mustInclude:[], mustExclude:[] },
+{ id:'F30', cat:'Family – Maintenance / Alimony', query:'husband refusing to pay agreed alimony amount, how to enforce maintenance court order', expectedTop:'Family – Maintenance / Alimony', mustInclude:[], mustExclude:[] },
+{ id:'F31', cat:'Family – Maintenance / Alimony', query:'wife is earning more than me, she has filed for maintenance, can she get alimony from me', expectedTop:'Family – Maintenance / Alimony', mustInclude:[], mustExclude:[] },
+{ id:'F32', cat:'Family – Maintenance / Alimony', query:'permanent alimony calculation after divorce, section 25 HMA, what factors does court consider', expectedTop:'Family – Maintenance / Alimony', mustInclude:[], mustExclude:[] },
+{ id:'F33', cat:'Family – Maintenance / Alimony', query:'ex-husband not paying maintenance for my child, want to file for execution of maintenance decree', expectedTop:'Family – Maintenance / Alimony', mustInclude:[], mustExclude:[] },
+{ id:'F34', cat:'Family – Maintenance / Alimony', query:'pati guzara bhatta nahi de raha hai, sec 125 ke under maintenance petition kaise dalein', expectedTop:'Family – Maintenance / Alimony', mustInclude:[], mustExclude:[] },
+
+// ─── FAMILY: DOMESTIC VIOLENCE ────────────── 8 tests
+{ id:'F35', cat:'Family – Domestic Violence', query:'my husband beats me and threatens to kill me, I need protection order under domestic violence act', expectedTop:'Family – Domestic Violence', mustInclude:[], mustExclude:[] },
+{ id:'F36', cat:'Family – Domestic Violence', query:'in-laws are torturing me for dowry, husband supports them, I want to file domestic violence case', expectedTop:'Family – Domestic Violence', mustInclude:[], mustExclude:[] },
+{ id:'F37', cat:'Family – Domestic Violence', query:'protection order against abusive husband under Protection of Women from Domestic Violence Act 2005', expectedTop:'Family – Domestic Violence', mustInclude:[], mustExclude:[] },
+{ id:'F38', cat:'Family – Domestic Violence', query:'emotional abuse by husband, financial abuse, he controls all money, what are my rights under DV act', expectedTop:'Family – Domestic Violence', mustInclude:[], mustExclude:[] },
+{ id:'F39', cat:'Family – Domestic Violence', query:'husband threw me out of matrimonial home, I need residence order and protection order', expectedTop:'Family – Domestic Violence', mustInclude:[], mustExclude:[] },
+{ id:'F40', cat:'Family – Domestic Violence', query:'dowry harassment by in-laws and husband, I have photos of injuries, how to file DV case and 498A', expectedTop:'Family – Domestic Violence', mustInclude:[], mustExclude:[] },
+{ id:'F41', cat:'Family – Domestic Violence', query:'patni ko pati mar raha hai ghar mein, protection order kaise milega, police ke paas jaayein', expectedTop:'Family – Domestic Violence', mustInclude:[], mustExclude:[] },
+{ id:'F42', cat:'Family – Domestic Violence', query:'live-in partner is abusive, does DV act apply to live-in relationships, can I file case', expectedTop:'Family – Domestic Violence', mustInclude:[], mustExclude:[] },
+
+// ─── PROPERTY: HINDU SUCCESSION ────────────── 8 tests
+{ id:'P01', cat:'Property – Hindu Succession / Inheritance Dispute', query:'my father died without a will, brothers are refusing to give me my share of ancestral property', expectedTop:'Property – Hindu Succession / Inheritance Dispute', mustInclude:[], mustExclude:[] },
+{ id:'P02', cat:'Property – Hindu Succession / Inheritance Dispute', query:'daughter rights in fathers property, Hindu succession act, coparcenary rights, I want my share', expectedTop:'Property – Hindu Succession / Inheritance Dispute', mustInclude:[], mustExclude:[] },
+{ id:'P03', cat:'Property – Hindu Succession / Inheritance Dispute', query:'mother died intestate, step siblings claiming her property, what are my legal rights under Hindu law', expectedTop:'Property – Hindu Succession / Inheritance Dispute', mustInclude:[], mustExclude:[] },
+{ id:'P04', cat:'Property – Hindu Succession / Inheritance Dispute', query:'ancestral property dispute with brothers, father passed away, Hindu undivided family HUF partition', expectedTop:'Property – Hindu Succession / Inheritance Dispute', mustInclude:[], mustExclude:[] },
+{ id:'P05', cat:'Property – Hindu Succession / Inheritance Dispute', query:'my grandfather property, brothers not giving share, Hindu succession act class 1 heirs rights', expectedTop:'Property – Hindu Succession / Inheritance Dispute', mustInclude:[], mustExclude:[] },
+{ id:'P06', cat:'Property – Hindu Succession / Inheritance Dispute', query:'pita ki mrityu ke baad property mein hissa chahiye, bhai nahi de rahe, Hindu Uttaradhikar Adhiniyam', expectedTop:'Property – Hindu Succession / Inheritance Dispute', mustInclude:[], mustExclude:[] },
+{ id:'P07', cat:'Property – Hindu Succession / Inheritance Dispute', query:'self-acquired property of father, he died without will, what is the distribution among wife and children', expectedTop:'Property – Hindu Succession / Inheritance Dispute', mustInclude:[], mustExclude:[] },
+{ id:'P08', cat:'Property – Hindu Succession / Inheritance Dispute', query:'married daughter share in ancestral property after 2005 amendment to Hindu succession act', expectedTop:'Property – Hindu Succession / Inheritance Dispute', mustInclude:[], mustExclude:[] },
+
+// ─── SUCCESSION: WILL DISPUTE ────────────── 8 tests
+{ id:'S01', cat:'Succession – Will Dispute / Probate', query:'my father left a will but brothers say it is forged, how to contest a disputed will in court', expectedTop:'Succession – Will Dispute / Probate', mustInclude:[], mustExclude:[] },
+{ id:'S02', cat:'Succession – Will Dispute / Probate', query:'probate of will, my mother left a registered will, how to get probate from court to execute it', expectedTop:'Succession – Will Dispute / Probate', mustInclude:[], mustExclude:[] },
+{ id:'S03', cat:'Succession – Will Dispute / Probate', query:'testamentary succession, will is being challenged, need to prove the will is genuine in court', expectedTop:'Succession – Will Dispute / Probate', mustInclude:[], mustExclude:[] },
+{ id:'S04', cat:'Succession – Will Dispute / Probate', query:'stepmother changed my fathers will before his death under undue influence, how to contest will', expectedTop:'Succession – Will Dispute / Probate', mustInclude:[], mustExclude:[] },
+{ id:'S05', cat:'Succession – Will Dispute / Probate', query:'letters of administration, estate of deceased, executor not distributing property per will terms', expectedTop:'Succession – Will Dispute / Probate', mustInclude:[], mustExclude:[] },
+{ id:'S06', cat:'Succession – Will Dispute / Probate', query:'will dispute in high court, probate proceedings, challenging validity of a testamentary document', expectedTop:'Succession – Will Dispute / Probate', mustInclude:[], mustExclude:[] },
+{ id:'S07', cat:'Succession – Will Dispute / Probate', query:'father made will favoring one son, other children want to challenge, what grounds for will challenge', expectedTop:'Succession – Will Dispute / Probate', mustInclude:[], mustExclude:[] },
+{ id:'S08', cat:'Succession – Will Dispute / Probate', query:'vasiyat mein dhokha diya gaya hai, pita ki vasiyat ko court mein challenge karna hai', expectedTop:'Succession – Will Dispute / Probate', mustInclude:[], mustExclude:[] },
+
+// ─── CYBER: ONLINE FRAUD ────────────── 10 tests
+{ id:'C01', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'someone called pretending to be bank officer and transferred all money from my account, online fraud', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'C02', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'I lost 2 lakhs in a fake investment scheme online, crypto fraud, UPI transactions done', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'C03', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'OTP fraud, someone got my OTP through a phone call and did net banking transactions', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:[] },
+{ id:'C04', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'received a link on WhatsApp, clicked it and my UPI account was hacked, money deducted', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:[] },
+{ id:'C05', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'job fraud online, paid money for fake job offer, company does not exist, want to file complaint', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:[] },
+{ id:'C06', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'cybercrime 1930 helpline, how to report online financial fraud, report to cybercrime.gov.in', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:[] },
+{ id:'C07', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'online shopping fraud, paid for product on fake website, money not refunded, product not delivered', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:[] },
+{ id:'C08', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'matrimonial site fraud, someone took money pretending to be potential bride, disappeared after payment', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:[] },
+{ id:'C09', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'digital arrest scam, someone posed as CBI officer online demanded payment to avoid arrest, I paid', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:[] },
+{ id:'C10', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'phishing email clicked, bank credentials stolen, unauthorized transactions from savings account', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:[] },
+
+// ─── CYBER: HARASSMENT / STALKING ────────────── 8 tests
+{ id:'C11', cat:'Cyber – Online Harassment / Cyberstalking / Defamation', query:'my ex boyfriend is posting morphed photos of me on social media, cyberstalking and defamation', expectedTop:'Cyber – Online Harassment / Cyberstalking / Defamation', mustInclude:[], mustExclude:[] },
+{ id:'C12', cat:'Cyber – Online Harassment / Cyberstalking / Defamation', query:'someone is sending me abusive messages on Instagram and threatening to expose fake videos of me', expectedTop:'Cyber – Online Harassment / Cyberstalking / Defamation', mustInclude:[], mustExclude:[] },
+{ id:'C13', cat:'Cyber – Online Harassment / Cyberstalking / Defamation', query:'online defamation, someone has created a fake profile in my name and posting defamatory content', expectedTop:'Cyber – Online Harassment / Cyberstalking / Defamation', mustInclude:[], mustExclude:[] },
+{ id:'C14', cat:'Cyber – Online Harassment / Cyberstalking / Defamation', query:'cyberstalking by unknown person, keeps tracking my location via apps and sending threatening messages', expectedTop:'Cyber – Online Harassment / Cyberstalking / Defamation', mustInclude:[], mustExclude:[] },
+{ id:'C15', cat:'Cyber – Online Harassment / Cyberstalking / Defamation', query:'revenge porn case, intimate images shared online without consent, what law applies section 66E IT Act', expectedTop:'Cyber – Online Harassment / Cyberstalking / Defamation', mustInclude:[], mustExclude:[] },
+{ id:'C16', cat:'Cyber – Online Harassment / Cyberstalking / Defamation', query:'fake Google review by competitor defaming my business, how to take it down and sue for defamation', expectedTop:'Cyber – Online Harassment / Cyberstalking / Defamation', mustInclude:[], mustExclude:[] },
+{ id:'C17', cat:'Cyber – Online Harassment / Cyberstalking / Defamation', query:'getting rape threats and death threats on Twitter from anonymous account, how to file complaint', expectedTop:'Cyber – Online Harassment / Cyberstalking / Defamation', mustInclude:[], mustExclude:[] },
+{ id:'C18', cat:'Cyber – Online Harassment / Cyberstalking / Defamation', query:'morphed aadhaar card with my photo is circulating on WhatsApp groups, identity fraud online', expectedTop:'Cyber – Online Harassment / Cyberstalking / Defamation', mustInclude:[], mustExclude:[] },
+
+// ─── CRIMINAL: BNS FRAUD / CHEATING ────────────── 8 tests
+{ id:'CR01', cat:'Criminal – BNS (Fraud / Cheating)', query:'my business partner cheated me and took all the money from company account and fled', expectedTop:'Criminal – BNS (Fraud / Cheating)', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'CR02', cat:'Criminal – BNS (Fraud / Cheating)', query:'contractor took advance payment of 5 lakh for construction, did not do any work, disappeared', expectedTop:'Criminal – BNS (Fraud / Cheating)', mustInclude:[], mustExclude:[] },
+{ id:'CR03', cat:'Criminal – BNS (Fraud / Cheating)', query:'someone sold me fake gold ornaments, cheating under BNS, I want to file FIR', expectedTop:'Criminal – BNS (Fraud / Cheating)', mustInclude:[], mustExclude:[] },
+{ id:'CR04', cat:'Criminal – BNS (Fraud / Cheating)', query:'fraud and criminal breach of trust by employee, he misappropriated company funds', expectedTop:'Criminal – BNS (Fraud / Cheating)', mustInclude:[], mustExclude:[] },
+{ id:'CR05', cat:'Criminal – BNS (Fraud / Cheating)', query:'marriage fraud, man married my daughter hiding his first wife, bigamy and cheating case', expectedTop:'Criminal – BNS (Fraud / Cheating)', mustInclude:[], mustExclude:[] },
+{ id:'CR06', cat:'Criminal – BNS (Fraud / Cheating)', query:'someone took my car on a fake rental agreement and did not return it, fraud and theft', expectedTop:'Criminal – BNS (Fraud / Cheating)', mustInclude:[], mustExclude:[] },
+{ id:'CR07', cat:'Criminal – BNS (Fraud / Cheating)', query:'dhokha diya mujhe, paisa le gaya aur kaam nahi kiya, FIR likhwana chahta hoon', expectedTop:'Criminal – BNS (Fraud / Cheating)', mustInclude:[], mustExclude:[] },
+{ id:'CR08', cat:'Criminal – BNS (Fraud / Cheating)', query:'securities fraud, stock broker misrepresented investment returns and took my trading money', expectedTop:'Criminal – BNS (Fraud / Cheating)', mustInclude:[], mustExclude:[] },
+
+// ─── CRIMINAL: CHEQUE BOUNCE ────────────── 10 tests
+{ id:'CB01', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'cheque bounced due to insufficient funds, issued a cheque of 5 lakhs, it returned', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+{ id:'CB02', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'dishonoured cheque, payment cheque returned by bank, want to file case under section 138 NI act', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+{ id:'CB03', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'cheque bounce complaint, sent legal notice under NI act, 15 days passed, no payment made', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+{ id:'CB04', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'post-dated cheque dishonoured, bank memo says insufficient funds, want to sue under cheque bounce law', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+{ id:'CB05', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'cheque wapas aa gaya bank se, demand notice bhej diya, ab kya karna hai section 138 case', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+{ id:'CB06', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'cheque return memo received, negotiable instrument act complaint before magistrate, 30 day notice', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+{ id:'CB07', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'ECS bounce, NACH mandate returned, bank deducted ECS bounce charges, cheque bounce notice', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+{ id:'CB08', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'cheque fail hua accounts mein paisa nahi tha, sec 138 ke tahat complaint kaise karein', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+{ id:'CB09', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'returned cheque for account closed, does section 138 apply when account is closed by drawer', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+{ id:'CB10', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'PDC dishonoured before maturity date, stop payment instruction given by drawer', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+
+// ─── PROPERTY: RENT DISPUTE / TENANT EVICTION ────────────── 8 tests
+{ id:'PT01', cat:'Property – Rent Dispute / Tenant Eviction', query:'tenant is not vacating flat after lease expired 6 months ago, how to evict tenant legally', expectedTop:'Property – Rent Dispute / Tenant Eviction', mustInclude:[], mustExclude:['Employment – Wrongful Termination / Industrial Dispute'] },
+{ id:'PT02', cat:'Property – Rent Dispute / Tenant Eviction', query:'landlord has increased rent illegally without notice, tenant rights in Karnataka Rent Control Act', expectedTop:'Property – Rent Dispute / Tenant Eviction', mustInclude:[], mustExclude:[] },
+{ id:'PT03', cat:'Property – Rent Dispute / Tenant Eviction', query:'tenant not paying rent for 5 months, how to issue eviction notice and file case in rent court', expectedTop:'Property – Rent Dispute / Tenant Eviction', mustInclude:[], mustExclude:[] },
+{ id:'PT04', cat:'Property – Rent Dispute / Tenant Eviction', query:'landlord has locked my flat and is not allowing me inside, illegal eviction by landlord without court order', expectedTop:'Property – Rent Dispute / Tenant Eviction', mustInclude:[], mustExclude:[] },
+{ id:'PT05', cat:'Property – Rent Dispute / Tenant Eviction', query:'flat rent dispute, security deposit not returned after vacating, landlord refusing to refund', expectedTop:'Property – Rent Dispute / Tenant Eviction', mustInclude:[], mustExclude:[] },
+{ id:'PT06', cat:'Property – Rent Dispute / Tenant Eviction', query:'kiraya nahi diya 3 mahine se, makan maalik ko kyaa kaarna chahiye, kirayedar ko nikaalein kaise', expectedTop:'Property – Rent Dispute / Tenant Eviction', mustInclude:[], mustExclude:[] },
+{ id:'PT07', cat:'Property – Rent Dispute / Tenant Eviction', query:'eviction notice to vacate apartment, tenant has overstayed lease, what is the legal process', expectedTop:'Property – Rent Dispute / Tenant Eviction', mustInclude:[], mustExclude:[] },
+{ id:'PT08', cat:'Property – Rent Dispute / Tenant Eviction', query:'rental agreement expired, tenant claiming tenancy rights, not vacating, dispute in rent control court', expectedTop:'Property – Rent Dispute / Tenant Eviction', mustInclude:[], mustExclude:[] },
+
+// ─── PROPERTY: RERA / BUILDER FRAUD ────────────── 8 tests
+{ id:'PT09', cat:'Property – RERA Disputes / Builder Fraud', query:'builder is not giving possession of flat after 3 years delay, I want to file RERA complaint', expectedTop:'Property – RERA Disputes / Builder Fraud', mustInclude:[], mustExclude:[] },
+{ id:'PT10', cat:'Property – RERA Disputes / Builder Fraud', query:'builder fraud, took full payment for apartment but changed the floor plan and is not registering flat', expectedTop:'Property – RERA Disputes / Builder Fraud', mustInclude:[], mustExclude:[] },
+{ id:'PT11', cat:'Property – RERA Disputes / Builder Fraud', query:'under construction flat, builder bankrupt, project stalled, how to claim refund under RERA', expectedTop:'Property – RERA Disputes / Builder Fraud', mustInclude:[], mustExclude:[] },
+{ id:'PT12', cat:'Property – RERA Disputes / Builder Fraud', query:'RERA authority complaint against builder for construction defects, water leakage in new flat', expectedTop:'Property – RERA Disputes / Builder Fraud', mustInclude:[], mustExclude:[] },
+{ id:'PT13', cat:'Property – RERA Disputes / Builder Fraud', query:'builder increased super built-up area after booking, charging extra money, RERA violation', expectedTop:'Property – RERA Disputes / Builder Fraud', mustInclude:[], mustExclude:[] },
+{ id:'PT14', cat:'Property – RERA Disputes / Builder Fraud', query:'developer not registering project under RERA, collecting payments illegally before OC certificate', expectedTop:'Property – RERA Disputes / Builder Fraud', mustInclude:[], mustExclude:[] },
+{ id:'PT15', cat:'Property – RERA Disputes / Builder Fraud', query:'builder ne flat delivery nahi di 4 saal ho gaye, RERA complaint kaise karein', expectedTop:'Property – RERA Disputes / Builder Fraud', mustInclude:[], mustExclude:[] },
+{ id:'PT16', cat:'Property – RERA Disputes / Builder Fraud', query:'apartment project stuck, builder has taken money from 500 buyers, RERA order for refund', expectedTop:'Property – RERA Disputes / Builder Fraud', mustInclude:[], mustExclude:[] },
+
+// ─── EMPLOYMENT: WRONGFUL TERMINATION ────────────── 15 tests
+{ id:'E01', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'employer fired me without notice or reason after 4 years of service, wrongful termination', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Property – Rent Dispute / Tenant Eviction'] },
+{ id:'E02', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'terminated from job without notice period, company did not pay notice period salary', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'E03', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'illegal dismissal by employer, I was dismissed without any disciplinary inquiry or show cause notice', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E04', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'unfair dismissal, employer terminated me after I raised a complaint, victimization at workplace', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E05', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'forced resignation by employer under pressure, I did not want to resign but was coerced', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E06', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'laid off without compensation, retrenchment without giving retrenchment compensation under ID act', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'E07', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'employer removed me from job and not giving full and final settlement, dues pending', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E08', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'boss ne bina kisi karan ke naukri se nikaal diya, wrongful termination ka case kaise karein', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E09', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'my employer fired me and is not giving relieving letter or experience letter, industrial dispute', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E10', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'labour court complaint against employer, terminated without following proper procedure', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E11', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'salary not credited for last 2 months, employer not responding, how to recover salary from employer', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Property – Land Acquisition / Compulsory Acquisition / Compensation'] },
+{ id:'E12', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'job terminated during probation without cause, what are my rights during probation period India', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E13', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'company went bankrupt, employees not paid salary for 4 months, what legal options do employees have', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E14', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'workman terminated under industrial disputes act, want reinstatement with back wages', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E15', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'employer terminated me and put wrong reason in relieving letter, defaming my employment record', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+
+// ─── EMPLOYMENT: PF / GRATUITY / ESI ────────────── 10 tests
+{ id:'E16', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'employer is not depositing my PF (provident fund) contribution, EPFO grievance, 3 years of unpaid PF', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E17', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'gratuity not paid after 5 years of service, employer refusing to calculate and pay gratuity', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E18', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'PF not deposited by employer for 2 years, deduction from salary happened but no EPFO credit', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E19', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'provident fund withdrawal not processed, employer not signing Form 19, EPF settlement delayed', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E20', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'gratuity not paid even after completing 4 years 240 days, employer denying eligibility', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E21', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'ESIC benefit not provided, employer did not register me in ESI despite salary being below threshold', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E22', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'PF nahi jama kiya employer ne, EPFO complaint kaise karein, UAN number hai', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E23', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'gratuity act, employer says I am not eligible but I worked 5 years continuously, Payment of Gratuity Act section 4', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E24', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'employer deducting PF from salary but not showing in UAN passbook, where is my provident fund', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E25', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'gratuity dues not paid, employer closed company, how to recover gratuity from DPDP scheme', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+
+// ─── EMPLOYMENT: POSH ────────────── 8 tests
+{ id:'E26', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'my senior colleague is sexually harassing me at workplace, touching inappropriately and making sexual remarks', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+{ id:'E27', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'POSH complaint, how to file internal complaint against sexual harassment at workplace', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+{ id:'E28', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'internal complaints committee ICC, my company has no ICC, how to file POSH complaint externally', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+{ id:'E29', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'boss is sending me inappropriate messages on WhatsApp and asking for sexual favours', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+{ id:'E30', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'sexual harassment at workplace POSH act 2013, quid pro quo harassment by manager for promotion', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+{ id:'E31', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'hostile work environment due to sexual harassment, unwanted touching by coworker in office', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+{ id:'E32', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'company retaliated against me after I filed POSH complaint, transferred me to another city', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+{ id:'E33', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'online sexual harassment through video calls work from home, does POSH act apply to WFH', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+
+// ─── MOTOR ACCIDENT ────────────── 8 tests
+{ id:'MA01', cat:'Motor Accident Claims / Personal Injury', query:'I was hit by a car while crossing the road, suffered fracture, want to claim compensation from vehicle owner', expectedTop:'Motor Accident Claims / Personal Injury', mustInclude:[], mustExclude:[] },
+{ id:'MA02', cat:'Motor Accident Claims / Personal Injury', query:'my son died in a truck accident on highway, want to file MACT claim for compensation', expectedTop:'Motor Accident Claims / Personal Injury', mustInclude:[], mustExclude:[] },
+{ id:'MA03', cat:'Motor Accident Claims / Personal Injury', query:'hit and run accident, vehicle fled, how to claim compensation under Motor Vehicles Act', expectedTop:'Motor Accident Claims / Personal Injury', mustInclude:[], mustExclude:[] },
+{ id:'MA04', cat:'Motor Accident Claims / Personal Injury', query:'motor accident claims tribunal, insurance company is denying claim after accident, how to fight', expectedTop:'Motor Accident Claims / Personal Injury', mustInclude:[], mustExclude:[] },
+{ id:'MA05', cat:'Motor Accident Claims / Personal Injury', query:'permanent disability after road accident, lost right leg, want maximum compensation under MV act', expectedTop:'Motor Accident Claims / Personal Injury', mustInclude:[], mustExclude:[] },
+{ id:'MA06', cat:'Motor Accident Claims / Personal Injury', query:'auto rickshaw hit my bike, both vehicles damaged, who is liable and how to file insurance claim', expectedTop:'Motor Accident Claims / Personal Injury', mustInclude:[], mustExclude:[] },
+{ id:'MA07', cat:'Motor Accident Claims / Personal Injury', query:'sadak durghatna mein pati gaya, bima company paisa nahi de rahi, MACT mein case daalen', expectedTop:'Motor Accident Claims / Personal Injury', mustInclude:[], mustExclude:[] },
+{ id:'MA08', cat:'Motor Accident Claims / Personal Injury', query:'third party insurance claim process after car accident, police report done, injuries sustained', expectedTop:'Motor Accident Claims / Personal Injury', mustInclude:[], mustExclude:[] },
+
+// ─── CIVIL: MONEY RECOVERY ────────────── 8 tests
+{ id:'MR01', cat:'Civil – Money Recovery / Debt Recovery', query:'I lent 5 lakhs to my friend 2 years ago, he is not returning the money, want to file recovery suit', expectedTop:'Civil – Money Recovery / Debt Recovery', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'MR02', cat:'Civil – Money Recovery / Debt Recovery', query:'business partner took loan from me and is refusing to repay, how to file money recovery case in civil court', expectedTop:'Civil – Money Recovery / Debt Recovery', mustInclude:[], mustExclude:[] },
+{ id:'MR03', cat:'Civil – Money Recovery / Debt Recovery', query:'customer has not paid invoices for 6 months, B2B payment default, how to recover outstanding dues', expectedTop:'Civil – Money Recovery / Debt Recovery', mustInclude:[], mustExclude:[] },
+{ id:'MR04', cat:'Civil – Money Recovery / Debt Recovery', query:'personal loan not repaid by borrower, I have signed promissory note, want money back through court', expectedTop:'Civil – Money Recovery / Debt Recovery', mustInclude:[], mustExclude:[] },
+{ id:'MR05', cat:'Civil – Money Recovery / Debt Recovery', query:'paisa wapas chahiye, dost ne liya aur nahi lauta, civil court mein suit kaise karein', expectedTop:'Civil – Money Recovery / Debt Recovery', mustInclude:[], mustExclude:[] },
+{ id:'MR06', cat:'Civil – Money Recovery / Debt Recovery', query:'summary suit for money recovery under CPC Order 37, promissory note, exchange bill default', expectedTop:'Civil – Money Recovery / Debt Recovery', mustInclude:[], mustExclude:[] },
+{ id:'MR07', cat:'Civil – Money Recovery / Debt Recovery', query:'outstanding unpaid loan amount from borrower, have signed agreement, want to recover debt', expectedTop:'Civil – Money Recovery / Debt Recovery', mustInclude:[], mustExclude:[] },
+{ id:'MR08', cat:'Civil – Money Recovery / Debt Recovery', query:'money owed to me not returned, relative took money said will repay but not returning', expectedTop:'Civil – Money Recovery / Debt Recovery', mustInclude:[], mustExclude:[] },
+
+// ─── PROPERTY: LAND ACQUISITION ────────────── 8 tests
+{ id:'LA01', cat:'Property – Land Acquisition / Compulsory Acquisition / Compensation', query:'government is acquiring my agricultural land for highway, compensation offered is very low', expectedTop:'Property – Land Acquisition / Compulsory Acquisition / Compensation', mustInclude:[], mustExclude:[] },
+{ id:'LA02', cat:'Property – Land Acquisition / Compulsory Acquisition / Compensation', query:'NHAI taking my land for road project, I received Section 11 notification, RFCTLARR act rights', expectedTop:'Property – Land Acquisition / Compulsory Acquisition / Compensation', mustInclude:[], mustExclude:[] },
+{ id:'LA03', cat:'Property – Land Acquisition / Compulsory Acquisition / Compensation', query:'government acquired my land without giving proper notice, compulsory acquisition without compensation', expectedTop:'Property – Land Acquisition / Compulsory Acquisition / Compensation', mustInclude:[], mustExclude:[] },
+{ id:'LA04', cat:'Property – Land Acquisition / Compulsory Acquisition / Compensation', query:'collector award for land acquisition is inadequate, want to file reference court for enhanced compensation', expectedTop:'Property – Land Acquisition / Compulsory Acquisition / Compensation', mustInclude:[], mustExclude:[] },
+{ id:'LA05', cat:'Property – Land Acquisition / Compulsory Acquisition / Compensation', query:'sarkar ne meri zameen le li railway ke liye, muawaza bahut kam hai, kya karein', expectedTop:'Property – Land Acquisition / Compulsory Acquisition / Compensation', mustInclude:[], mustExclude:[] },
+{ id:'LA06', cat:'Property – Land Acquisition / Compulsory Acquisition / Compensation', query:'land acquired notice received, patta land taken by government for metro project, what are my rights', expectedTop:'Property – Land Acquisition / Compulsory Acquisition / Compensation', mustInclude:[], mustExclude:[] },
+{ id:'LA07', cat:'Property – Land Acquisition / Compulsory Acquisition / Compensation', query:'acquisition notice under LARR 2013, R&R benefits not provided, resettlement not done', expectedTop:'Property – Land Acquisition / Compulsory Acquisition / Compensation', mustInclude:[], mustExclude:[] },
+{ id:'LA08', cat:'Property – Land Acquisition / Compulsory Acquisition / Compensation', query:'government acquired khasra plot, khatian land taken, inadequate compensation dispute', expectedTop:'Property – Land Acquisition / Compulsory Acquisition / Compensation', mustInclude:[], mustExclude:[] },
+
+// ─── CONSTITUTIONAL: PIL ────────────── 6 tests
+{ id:'CO01', cat:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', query:'I want to file a PIL against government for illegal sand mining destroying river environment', expectedTop:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', mustInclude:[], mustExclude:[] },
+{ id:'CO02', cat:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', query:'fundamental rights violation, government denying ration card to slum dwellers, writ petition', expectedTop:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', mustInclude:[], mustExclude:[] },
+{ id:'CO03', cat:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', query:'writ of mandamus against government authority refusing to issue caste certificate', expectedTop:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', mustInclude:[], mustExclude:[] },
+{ id:'CO04', cat:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', query:'habeas corpus petition, my brother is being illegally detained by police without arrest memo', expectedTop:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', mustInclude:[], mustExclude:[] },
+{ id:'CO05', cat:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', query:'public interest litigation for drinking water contamination affecting entire village', expectedTop:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', mustInclude:[], mustExclude:[] },
+{ id:'CO06', cat:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', query:'article 226 high court writ petition against arbitrary action of government officer', expectedTop:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', mustInclude:[], mustExclude:[] },
+
+// ─── NRI / OCI ────────────── 6 tests
+{ id:'NR01', cat:'NRI / OCI – Overseas Indian Legal Issues', query:'I am NRI in USA, my property in India is being illegally occupied by relatives, how to recover it', expectedTop:'NRI / OCI – Overseas Indian Legal Issues', mustInclude:[], mustExclude:[] },
+{ id:'NR02', cat:'NRI / OCI – Overseas Indian Legal Issues', query:'OCI card holder, my Indian bank account has been frozen, what are my rights as overseas citizen', expectedTop:'NRI / OCI – Overseas Indian Legal Issues', mustInclude:[], mustExclude:[] },
+{ id:'NR03', cat:'NRI / OCI – Overseas Indian Legal Issues', query:'NRI marriage dispute, my spouse is in India refusing divorce while I am living abroad in UK', expectedTop:'NRI / OCI – Overseas Indian Legal Issues', mustInclude:[], mustExclude:[] },
+{ id:'NR04', cat:'NRI / OCI – Overseas Indian Legal Issues', query:'overseas Indian, FEMA violations alleged, remittance from abroad being investigated by ED', expectedTop:'NRI / OCI – Overseas Indian Legal Issues', mustInclude:[], mustExclude:[] },
+{ id:'NR05', cat:'NRI / OCI – Overseas Indian Legal Issues', query:'NRI property dispute, power of attorney given to brother who sold the property fraudulently', expectedTop:'NRI / OCI – Overseas Indian Legal Issues', mustInclude:[], mustExclude:[] },
+{ id:'NR06', cat:'NRI / OCI – Overseas Indian Legal Issues', query:'overseas Indian inheritance dispute, relatives claiming my parents property in India while I am abroad', expectedTop:'NRI / OCI – Overseas Indian Legal Issues', mustInclude:[], mustExclude:[] },
+
+// ─── FAMILY: MUSLIM DIVORCE ────────────── 6 tests
+{ id:'FM01', cat:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', query:'my husband gave me triple talaq over WhatsApp, instant talaq case, what are my legal rights', expectedTop:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', mustInclude:[], mustExclude:[] },
+{ id:'FM02', cat:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', query:'Muslim husband abandoned me without giving proper talaq, not paying mahr, what to do', expectedTop:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', mustInclude:[], mustExclude:[] },
+{ id:'FM03', cat:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', query:'khula divorce, I am Muslim wife wanting to seek divorce from court as husband refuses', expectedTop:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', mustInclude:[], mustExclude:[] },
+{ id:'FM04', cat:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', query:'triple talaq criminal case under Muslim Women Protection of Rights Act 2019', expectedTop:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', mustInclude:[], mustExclude:[] },
+{ id:'FM05', cat:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', query:'nikah validity disputed, husband claims nikah never happened, I have nikah nama', expectedTop:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', mustInclude:[], mustExclude:[] },
+{ id:'FM06', cat:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', query:'Muslim personal law divorce, husband saying talaq but not officially registering, iddat period rights', expectedTop:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', mustInclude:[], mustExclude:[] },
+
+// ─── CRIMINAL: NDPS ────────────── 6 tests
+{ id:'ND01', cat:'Criminal – NDPS (Drug Offences)', query:'my son was caught with marijuana ganja by police, NDPS case filed, what to do for bail', expectedTop:'Criminal – NDPS (Drug Offences)', mustInclude:[], mustExclude:[] },
+{ id:'ND02', cat:'Criminal – NDPS (Drug Offences)', query:'accused of drug trafficking, NDPS act, seized contraband, defence lawyer needed urgently', expectedTop:'Criminal – NDPS (Drug Offences)', mustInclude:[], mustExclude:[] },
+{ id:'ND03', cat:'Criminal – NDPS (Drug Offences)', query:'small quantity drugs found by police, NDPS section 27, what is the penalty for small quantity', expectedTop:'Criminal – NDPS (Drug Offences)', mustInclude:[], mustExclude:[] },
+{ id:'ND04', cat:'Criminal – NDPS (Drug Offences)', query:'heroin seized from my premises, I had no knowledge, how to defend NDPS case', expectedTop:'Criminal – NDPS (Drug Offences)', mustInclude:[], mustExclude:[] },
+{ id:'ND05', cat:'Criminal – NDPS (Drug Offences)', query:'anticipatory bail in NDPS case, commercial quantity narcotics, section 37 NDPS twin conditions bail', expectedTop:'Criminal – NDPS (Drug Offences)', mustInclude:[], mustExclude:[] },
+{ id:'ND06', cat:'Criminal – NDPS (Drug Offences)', query:'narcotics case bail plea, what are the conditions for bail in NDPS cases India', expectedTop:'Criminal – NDPS (Drug Offences)', mustInclude:[], mustExclude:[] },
+
+// ─── CRIMINAL: PMLA ────────────── 5 tests
+{ id:'PM01', cat:'Criminal – PMLA (Money Laundering)', query:'ED has attached my property under PMLA, money laundering charges, how to challenge attachment', expectedTop:'Criminal – PMLA (Money Laundering)', mustInclude:[], mustExclude:[] },
+{ id:'PM02', cat:'Criminal – PMLA (Money Laundering)', query:'Enforcement Directorate raid, PMLA notice received, money laundering investigation against me', expectedTop:'Criminal – PMLA (Money Laundering)', mustInclude:[], mustExclude:[] },
+{ id:'PM03', cat:'Criminal – PMLA (Money Laundering)', query:'proceeds of crime attached under money laundering act, PMLA PMLA adjudicating authority appeal', expectedTop:'Criminal – PMLA (Money Laundering)', mustInclude:[], mustExclude:[] },
+{ id:'PM04', cat:'Criminal – PMLA (Money Laundering)', query:'my company bank account frozen by ED under FEMA PMLA, how to challenge the order', expectedTop:'Criminal – PMLA (Money Laundering)', mustInclude:[], mustExclude:[] },
+{ id:'PM05', cat:'Criminal – PMLA (Money Laundering)', query:'hawala transactions alleged, money laundering case, ED notice summons received', expectedTop:'Criminal – PMLA (Money Laundering)', mustInclude:[], mustExclude:[] },
+
+// ─── CIVIL: SARFAESI ────────────── 5 tests
+{ id:'SA01', cat:'Civil – SARFAESI (Bank NPA / Possession)', query:'bank has sent SARFAESI notice for taking possession of my mortgaged property due to loan default', expectedTop:'Civil – SARFAESI (Bank NPA / Possession)', mustInclude:[], mustExclude:[] },
+{ id:'SA02', cat:'Civil – SARFAESI (Bank NPA / Possession)', query:'60 day SARFAESI notice received from bank, how to challenge SARFAESI possession notice in DRT', expectedTop:'Civil – SARFAESI (Bank NPA / Possession)', mustInclude:[], mustExclude:[] },
+{ id:'SA03', cat:'Civil – SARFAESI (Bank NPA / Possession)', query:'bank declared my account NPA, bank wants to auction my house, SARFAESI act section 13 notice', expectedTop:'Civil – SARFAESI (Bank NPA / Possession)', mustInclude:[], mustExclude:[] },
+{ id:'SA04', cat:'Civil – SARFAESI (Bank NPA / Possession)', query:'DRT debt recovery tribunal, bank filing recovery certificate against me for home loan default', expectedTop:'Civil – SARFAESI (Bank NPA / Possession)', mustInclude:[], mustExclude:[] },
+{ id:'SA05', cat:'Civil – SARFAESI (Bank NPA / Possession)', query:'loan default, bank threatening auction of property under SARFAESI, can I challenge if I repay partial amount', expectedTop:'Civil – SARFAESI (Bank NPA / Possession)', mustInclude:[], mustExclude:[] },
+
+// ─── CIVIL: IBC / INSOLVENCY ────────────── 5 tests
+{ id:'IB01', cat:'Civil – IBC (Insolvency & Bankruptcy)', query:'my company owes me money but has filed for insolvency under IBC, how do I file as creditor', expectedTop:'Civil – IBC (Insolvency & Bankruptcy)', mustInclude:[], mustExclude:[] },
+{ id:'IB02', cat:'Civil – IBC (Insolvency & Bankruptcy)', query:'CIRP corporate insolvency resolution process started against my company, what happens next', expectedTop:'Civil – IBC (Insolvency & Bankruptcy)', mustInclude:[], mustExclude:[] },
+{ id:'IB03', cat:'Civil – IBC (Insolvency & Bankruptcy)', query:'financial creditor filing application at NCLT under insolvency and bankruptcy code against defaulting company', expectedTop:'Civil – IBC (Insolvency & Bankruptcy)', mustInclude:[], mustExclude:[] },
+{ id:'IB04', cat:'Civil – IBC (Insolvency & Bankruptcy)', query:'personal insolvency proceedings under IBC part III, individual unable to repay debts', expectedTop:'Civil – IBC (Insolvency & Bankruptcy)', mustInclude:[], mustExclude:[] },
+{ id:'IB05', cat:'Civil – IBC (Insolvency & Bankruptcy)', query:'resolution professional appointed, committee of creditors meeting, IBC resolution plan', expectedTop:'Civil – IBC (Insolvency & Bankruptcy)', mustInclude:[], mustExclude:[] },
+
+// ─── CYBER: DATA PRIVACY DPDP ────────────── 5 tests
+{ id:'DP01', cat:'Cyber – DPDP Act (Data Privacy)', query:'company leaked my personal data in a data breach, my bank details and aadhaar were exposed', expectedTop:'Cyber – DPDP Act (Data Privacy)', mustInclude:[], mustExclude:[] },
+{ id:'DP02', cat:'Cyber – DPDP Act (Data Privacy)', query:'app is collecting my location data without consent, DPDP data privacy violation complaint', expectedTop:'Cyber – DPDP Act (Data Privacy)', mustInclude:[], mustExclude:[] },
+{ id:'DP03', cat:'Cyber – DPDP Act (Data Privacy)', query:'company sold my personal information to third parties without consent, data privacy rights India', expectedTop:'Cyber – DPDP Act (Data Privacy)', mustInclude:[], mustExclude:[] },
+{ id:'DP04', cat:'Cyber – DPDP Act (Data Privacy)', query:'right to erasure, I want company to delete my data under DPDP act, they are refusing', expectedTop:'Cyber – DPDP Act (Data Privacy)', mustInclude:[], mustExclude:[] },
+{ id:'DP05', cat:'Cyber – DPDP Act (Data Privacy)', query:'data fiduciary obligations violated, patient medical data leaked by hospital online', expectedTop:'Cyber – DPDP Act (Data Privacy)', mustInclude:[], mustExclude:[] },
+
+// ─── TAX: GST ────────────── 5 tests
+{ id:'GS01', cat:'Tax – GST (Goods & Services Tax)', query:'GST department has sent show cause notice for alleged tax evasion, wrong ITC credit claimed', expectedTop:'Tax – GST (Goods & Services Tax)', mustInclude:[], mustExclude:[] },
+{ id:'GS02', cat:'Tax – GST (Goods & Services Tax)', query:'GST refund not processed for 8 months, how to file appeal to get GST refund from department', expectedTop:'Tax – GST (Goods & Services Tax)', mustInclude:[], mustExclude:[] },
+{ id:'GS03', cat:'Tax – GST (Goods & Services Tax)', query:'GST registration cancelled by department, how to revoke GST cancellation order', expectedTop:'Tax – GST (Goods & Services Tax)', mustInclude:[], mustExclude:[] },
+{ id:'GS04', cat:'Tax – GST (Goods & Services Tax)', query:'GST audit notice received, they want scrutiny of all GST returns for 3 years', expectedTop:'Tax – GST (Goods & Services Tax)', mustInclude:[], mustExclude:[] },
+{ id:'GS05', cat:'Tax – GST (Goods & Services Tax)', query:'input tax credit ITC mismatch in GSTR 2A and 3B, department asking to reverse credit with interest', expectedTop:'Tax – GST (Goods & Services Tax)', mustInclude:[], mustExclude:[] },
+
+// ─── CIVIL: COMPANIES ACT / NCLT ────────────── 5 tests
+{ id:'NC01', cat:'Civil – Companies Act / NCLT (Corporate)', query:'minority shareholder oppression and mismanagement in private company, directors stealing company money', expectedTop:'Civil – Companies Act / NCLT (Corporate)', mustInclude:[], mustExclude:[] },
+{ id:'NC02', cat:'Civil – Companies Act / NCLT (Corporate)', query:'NCLT petition for winding up of company, company has stopped business and owes me money', expectedTop:'Civil – Companies Act / NCLT (Corporate)', mustInclude:[], mustExclude:[] },
+{ id:'NC03', cat:'Civil – Companies Act / NCLT (Corporate)', query:'company director removed illegally, I am director and board removed me without proper procedure', expectedTop:'Civil – Companies Act / NCLT (Corporate)', mustInclude:[], mustExclude:[] },
+{ id:'NC04', cat:'Civil – Companies Act / NCLT (Corporate)', query:'merger and acquisition dispute, SEBI Companies Act section 230 scheme of arrangement', expectedTop:'Civil – Companies Act / NCLT (Corporate)', mustInclude:[], mustExclude:[] },
+{ id:'NC05', cat:'Civil – Companies Act / NCLT (Corporate)', query:'shareholder derivative suit, company law case, siphoning of funds by promoters of listed company', expectedTop:'Civil – Companies Act / NCLT (Corporate)', mustInclude:[], mustExclude:[] },
+
+// ─── CRIMINAL: PREVENTION OF CORRUPTION ────────────── 5 tests
+{ id:'PC01', cat:'Criminal – Prevention of Corruption (Bribery)', query:'government officer demanding bribe for issuing building permission, anti-corruption complaint', expectedTop:'Criminal – Prevention of Corruption (Bribery)', mustInclude:[], mustExclude:[] },
+{ id:'PC02', cat:'Criminal – Prevention of Corruption (Bribery)', query:'police officer demanded money not to file case, bribery by public servant, how to complain', expectedTop:'Criminal – Prevention of Corruption (Bribery)', mustInclude:[], mustExclude:[] },
+{ id:'PC03', cat:'Criminal – Prevention of Corruption (Bribery)', query:'CBI ACB trap case, I want to set trap for corrupt officer demanding bribe under PCA', expectedTop:'Criminal – Prevention of Corruption (Bribery)', mustInclude:[], mustExclude:[] },
+{ id:'PC04', cat:'Criminal – Prevention of Corruption (Bribery)', query:'government employee accepting gratification for government contract, corruption complaint CVC', expectedTop:'Criminal – Prevention of Corruption (Bribery)', mustInclude:[], mustExclude:[] },
+{ id:'PC05', cat:'Criminal – Prevention of Corruption (Bribery)', query:'patwari demanding bribe for land mutation, lokayukta complaint, anti-corruption bureau', expectedTop:'Criminal – Prevention of Corruption (Bribery)', mustInclude:[], mustExclude:[] },
+
+// ─── CIVIL: NGT / ENVIRONMENT ────────────── 5 tests
+{ id:'NG01', cat:'Civil – NGT / Environment / Pollution', query:'factory near my house is releasing toxic chemicals, air and water pollution, NGT complaint', expectedTop:'Civil – NGT / Environment / Pollution', mustInclude:[], mustExclude:[] },
+{ id:'NG02', cat:'Civil – NGT / Environment / Pollution', query:'river being polluted by industrial effluents, want to file application before National Green Tribunal', expectedTop:'Civil – NGT / Environment / Pollution', mustInclude:[], mustExclude:[] },
+{ id:'NG03', cat:'Civil – NGT / Environment / Pollution', query:'illegal stone quarrying destroying my agricultural land, environmental damage, NGT petition', expectedTop:'Civil – NGT / Environment / Pollution', mustInclude:[], mustExclude:[] },
+{ id:'NG04', cat:'Civil – NGT / Environment / Pollution', query:'construction without environment clearance, project violating EIA notification, NGT appeal', expectedTop:'Civil – NGT / Environment / Pollution', mustInclude:[], mustExclude:[] },
+{ id:'NG05', cat:'Civil – NGT / Environment / Pollution', query:'noise pollution by nearby factory, exceeding decibel limits, how to get relief through NGT', expectedTop:'Civil – NGT / Environment / Pollution', mustInclude:[], mustExclude:[] },
+
+// ─── HEALTHCARE: MTP / PCPNDT ────────────── 5 tests
+{ id:'HE01', cat:'Healthcare – MTP / PCPNDT (Reproductive Rights)', query:'hospital refused to perform medical termination of pregnancy MTP even within 20 weeks legal limit', expectedTop:'Healthcare – MTP / PCPNDT (Reproductive Rights)', mustInclude:[], mustExclude:[] },
+{ id:'HE02', cat:'Healthcare – MTP / PCPNDT (Reproductive Rights)', query:'clinic disclosed sex of fetus illegally, PCPNDT violation, sex determination before birth', expectedTop:'Healthcare – MTP / PCPNDT (Reproductive Rights)', mustInclude:[], mustExclude:[] },
+{ id:'HE03', cat:'Healthcare – MTP / PCPNDT (Reproductive Rights)', query:'forced abortion, my wife was coerced to undergo abortion without my consent by her parents', expectedTop:'Healthcare – MTP / PCPNDT (Reproductive Rights)', mustInclude:[], mustExclude:[] },
+{ id:'HE04', cat:'Healthcare – MTP / PCPNDT (Reproductive Rights)', query:'rape survivor seeking abortion after 20 weeks, hospital refusing, medical termination rights', expectedTop:'Healthcare – MTP / PCPNDT (Reproductive Rights)', mustInclude:[], mustExclude:[] },
+{ id:'HE05', cat:'Healthcare – MTP / PCPNDT (Reproductive Rights)', query:'sex selective abortion, PCPNDT act violation by ultrasound clinic, how to file complaint', expectedTop:'Healthcare – MTP / PCPNDT (Reproductive Rights)', mustInclude:[], mustExclude:[] },
+
+// ─── HEALTHCARE: MENTAL HEALTH ────────────── 5 tests
+{ id:'MH01', cat:'Healthcare – Mental Healthcare Act', query:'my relative has been kept in a private mental health facility without consent, illegal confinement', expectedTop:'Healthcare – Mental Healthcare Act', mustInclude:[], mustExclude:[] },
+{ id:'MH02', cat:'Healthcare – Mental Healthcare Act', query:'mental healthcare facility denying rights to patient, no informed consent, Mental Healthcare Act 2017', expectedTop:'Healthcare – Mental Healthcare Act', mustInclude:[], mustExclude:[] },
+{ id:'MH03', cat:'Healthcare – Mental Healthcare Act', query:'person with mental illness being tortured in hospital, how to file complaint under Mental Healthcare Act', expectedTop:'Healthcare – Mental Healthcare Act', mustInclude:[], mustExclude:[] },
+{ id:'MH04', cat:'Healthcare – Mental Healthcare Act', query:'advance directive for mental health treatment, mental health review board, right to refuse treatment', expectedTop:'Healthcare – Mental Healthcare Act', mustInclude:[], mustExclude:[] },
+{ id:'MH05', cat:'Healthcare – Mental Healthcare Act', query:'state mental health authority, patient rights violated, discharge not given despite recovery', expectedTop:'Healthcare – Mental Healthcare Act', mustInclude:[], mustExclude:[] },
+
+// ─── FAMILY: SENIOR CITIZENS ────────────── 6 tests
+{ id:'SC01', cat:'Family – Senior Citizens Maintenance & Welfare', query:'my children are not taking care of me and have thrown me out of my house, senior citizen maintenance', expectedTop:'Family – Senior Citizens Maintenance & Welfare', mustInclude:[], mustExclude:[] },
+{ id:'SC02', cat:'Family – Senior Citizens Maintenance & Welfare', query:'old parents neglected by children, want to file maintenance application under Senior Citizens Act', expectedTop:'Family – Senior Citizens Maintenance & Welfare', mustInclude:[], mustExclude:[] },
+{ id:'SC03', cat:'Family – Senior Citizens Maintenance & Welfare', query:'elderly parents transferred property to son but now son is not maintaining them, gift deed cancellation', expectedTop:'Family – Senior Citizens Maintenance & Welfare', mustInclude:[], mustExclude:[] },
+{ id:'SC04', cat:'Family – Senior Citizens Maintenance & Welfare', query:'senior citizen maintenance tribunal, children refusing to pay monthly allowance to aged parents', expectedTop:'Family – Senior Citizens Maintenance & Welfare', mustInclude:[], mustExclude:[] },
+{ id:'SC05', cat:'Family – Senior Citizens Maintenance & Welfare', query:'75 year old mother being abused by daughter-in-law, how to file case under Maintenance of Parents Act', expectedTop:'Family – Senior Citizens Maintenance & Welfare', mustInclude:[], mustExclude:[] },
+{ id:'SC06', cat:'Family – Senior Citizens Maintenance & Welfare', query:'daughter-in-law harassing old in-laws, grandchildren not allowed to meet grandparents, senior citizen rights', expectedTop:'Family – Senior Citizens Maintenance & Welfare', mustInclude:[], mustExclude:[] },
+
+// ─── CIVIL: ARBITRATION ────────────── 5 tests
+{ id:'AR01', cat:'Civil – Arbitration (A&C Act)', query:'contract has arbitration clause, other party is not following arbitration process, how to invoke arbitration', expectedTop:'Civil – Arbitration (A&C Act)', mustInclude:[], mustExclude:[] },
+{ id:'AR02', cat:'Civil – Arbitration (A&C Act)', query:'arbitration award has been passed against me, I want to challenge the award under section 34 A&C Act', expectedTop:'Civil – Arbitration (A&C Act)', mustInclude:[], mustExclude:[] },
+{ id:'AR03', cat:'Civil – Arbitration (A&C Act)', query:'dispute resolution through arbitration, need arbitrator appointment, domestic arbitration India', expectedTop:'Civil – Arbitration (A&C Act)', mustInclude:[], mustExclude:[] },
+{ id:'AR04', cat:'Civil – Arbitration (A&C Act)', query:'enforcement of foreign arbitral award in India, New York Convention, section 48 A&C Act', expectedTop:'Civil – Arbitration (A&C Act)', mustInclude:[], mustExclude:[] },
+{ id:'AR05', cat:'Civil – Arbitration (A&C Act)', query:'arbitration and conciliation act, agreement clause says arbitration in Singapore, ICC rules', expectedTop:'Civil – Arbitration (A&C Act)', mustInclude:[], mustExclude:[] },
+
+// ─── PROPERTY: TRANSFER / SALE DEED ────────────── 6 tests
+{ id:'TR01', cat:'Property – Transfer of Property / Sale Deed Dispute', query:'seller sold me property but is not registering the sale deed despite receiving full payment', expectedTop:'Property – Transfer of Property / Sale Deed Dispute', mustInclude:[], mustExclude:[] },
+{ id:'TR02', cat:'Property – Transfer of Property / Sale Deed Dispute', query:'registered sale deed but seller has mortgage on property, bank claiming property', expectedTop:'Property – Transfer of Property / Sale Deed Dispute', mustInclude:[], mustExclude:[] },
+{ id:'TR03', cat:'Property – Transfer of Property / Sale Deed Dispute', query:'property purchased but mutation not done in revenue records, seller refusing to cooperate', expectedTop:'Property – Transfer of Property / Sale Deed Dispute', mustInclude:[], mustExclude:[] },
+{ id:'TR04', cat:'Property – Transfer of Property / Sale Deed Dispute', query:'agreement to sell executed but seller sold same property to another person, double sale fraud', expectedTop:'Property – Transfer of Property / Sale Deed Dispute', mustInclude:[], mustExclude:[] },
+{ id:'TR05', cat:'Property – Transfer of Property / Sale Deed Dispute', query:'property sale deed cancelled by seller illegally, transfer of property act rights as buyer', expectedTop:'Property – Transfer of Property / Sale Deed Dispute', mustInclude:[], mustExclude:[] },
+{ id:'TR06', cat:'Property – Transfer of Property / Sale Deed Dispute', query:'gift deed challenged by legal heirs of donor after donors death, transfer of property gift', expectedTop:'Property – Transfer of Property / Sale Deed Dispute', mustInclude:[], mustExclude:[] },
+
+// ─── PROPERTY: BOUNDARY DISPUTE ────────────── 5 tests
+{ id:'BD01', cat:'Property – Boundary Dispute / Encroachment', query:'my neighbour has encroached on 2 feet of my land and built a wall on my property', expectedTop:'Property – Boundary Dispute / Encroachment', mustInclude:[], mustExclude:[] },
+{ id:'BD02', cat:'Property – Boundary Dispute / Encroachment', query:'boundary dispute with adjacent plot owner, they have shifted the compound wall', expectedTop:'Property – Boundary Dispute / Encroachment', mustInclude:[], mustExclude:[] },
+{ id:'BD03', cat:'Property – Boundary Dispute / Encroachment', query:'encroachment on government land, trespass, how to file complaint for removal of encroachment', expectedTop:'Property – Boundary Dispute / Encroachment', mustInclude:[], mustExclude:[] },
+{ id:'BD04', cat:'Property – Boundary Dispute / Encroachment', query:'neighbour blocking my access road, claiming path belongs to them, easement rights dispute', expectedTop:'Property – Boundary Dispute / Encroachment', mustInclude:[], mustExclude:[] },
+{ id:'BD05', cat:'Property – Boundary Dispute / Encroachment', query:'padosi ne mere plot mein deewar bana li, zameen ka vivad, court mein case daalein', expectedTop:'Property – Boundary Dispute / Encroachment', mustInclude:[], mustExclude:[] },
+
+// ─── CIVIL: PARTITION SUIT ────────────── 5 tests
+{ id:'CI01', cat:'Civil – Partition Suit', query:'brothers refusing to divide ancestral property, I want to file partition suit in civil court', expectedTop:'Civil – Partition Suit', mustInclude:[], mustExclude:[] },
+{ id:'CI02', cat:'Civil – Partition Suit', query:'partition of joint family property, co-owners not agreeing, suit for partition and separate possession', expectedTop:'Civil – Partition Suit', mustInclude:[], mustExclude:[] },
+{ id:'CI03', cat:'Civil – Partition Suit', query:'HUF property partition, how to divide Hindu undivided family property among coparceners', expectedTop:'Civil – Partition Suit', mustInclude:[], mustExclude:[] },
+{ id:'CI04', cat:'Civil – Partition Suit', query:'co-ownership of flat, other owner refusing to sell or partition, civil suit for partition', expectedTop:'Civil – Partition Suit', mustInclude:[], mustExclude:[] },
+{ id:'CI05', cat:'Civil – Partition Suit', query:'property partition by metes and bounds, court commissioner survey, partition deed registration', expectedTop:'Civil – Partition Suit', mustInclude:[], mustExclude:[] },
+
+// ─── IP / TRADEMARK ────────────── 5 tests
+{ id:'IP01', cat:'IP – Trademark / Copyright / Patent Dispute', query:'someone is selling products using my registered trademark, trademark infringement case', expectedTop:'IP – Trademark / Copyright / Patent Dispute', mustInclude:[], mustExclude:[] },
+{ id:'IP02', cat:'IP – Trademark / Copyright / Patent Dispute', query:'my copyrighted song has been used in a YouTube video without permission, copyright infringement', expectedTop:'IP – Trademark / Copyright / Patent Dispute', mustInclude:[], mustExclude:[] },
+{ id:'IP03', cat:'IP – Trademark / Copyright / Patent Dispute', query:'competitor has copied my software code, trade secret theft and software copyright violation', expectedTop:'IP – Trademark / Copyright / Patent Dispute', mustInclude:[], mustExclude:[] },
+{ id:'IP04', cat:'IP – Trademark / Copyright / Patent Dispute', query:'patent infringement, my patented invention is being manufactured by another company', expectedTop:'IP – Trademark / Copyright / Patent Dispute', mustInclude:[], mustExclude:[] },
+{ id:'IP05', cat:'IP – Trademark / Copyright / Patent Dispute', query:'domain name dispute, someone registered domain name similar to my trademark, cybersquatting', expectedTop:'IP – Trademark / Copyright / Patent Dispute', mustInclude:[], mustExclude:[] },
+
+// ─── FAMILY: SPECIAL MARRIAGE ACT ────────────── 5 tests
+{ id:'SMA01', cat:'Family – Special Marriage Act (Court Marriage)', query:'I want to do court marriage under Special Marriage Act, we are from different religions', expectedTop:'Family – Special Marriage Act (Court Marriage)', mustInclude:[], mustExclude:[] },
+{ id:'SMA02', cat:'Family – Special Marriage Act (Court Marriage)', query:'court marriage procedure, 30 day notice under Special Marriage Act, inter-caste marriage', expectedTop:'Family – Special Marriage Act (Court Marriage)', mustInclude:[], mustExclude:[] },
+{ id:'SMA03', cat:'Family – Special Marriage Act (Court Marriage)', query:'registered court marriage certificate needed, my parents are opposed, SMA protection', expectedTop:'Family – Special Marriage Act (Court Marriage)', mustInclude:[], mustExclude:[] },
+{ id:'SMA04', cat:'Family – Special Marriage Act (Court Marriage)', query:'Hindu Muslim couple wants to marry without converting to either religion, court marriage', expectedTop:'Family – Special Marriage Act (Court Marriage)', mustInclude:[], mustExclude:[] },
+{ id:'SMA05', cat:'Family – Special Marriage Act (Court Marriage)', query:'arya samaj wedding legality, do I also need to register under Special Marriage Act', expectedTop:'Family – Special Marriage Act (Court Marriage)', mustInclude:[], mustExclude:[] },
+
+// ─── CYBER: DATA THEFT / HACKING ────────────── 5 tests
+{ id:'CH01', cat:'Cyber – Data Theft / Hacking / Corporate Espionage', query:'company competitor hacked our servers and stole customer database, corporate espionage', expectedTop:'Cyber – Data Theft / Hacking / Corporate Espionage', mustInclude:[], mustExclude:[] },
+{ id:'CH02', cat:'Cyber – Data Theft / Hacking / Corporate Espionage', query:'former employee stole trade secrets and confidential data before leaving company', expectedTop:'Cyber – Data Theft / Hacking / Corporate Espionage', mustInclude:[], mustExclude:[] },
+{ id:'CH03', cat:'Cyber – Data Theft / Hacking / Corporate Espionage', query:'someone unauthorized accessed my email and read my private messages, hacking complaint IT act', expectedTop:'Cyber – Data Theft / Hacking / Corporate Espionage', mustInclude:[], mustExclude:[] },
+{ id:'CH04', cat:'Cyber – Data Theft / Hacking / Corporate Espionage', query:'ransomware attack on company computers, hackers demanding bitcoin, how to file complaint', expectedTop:'Cyber – Data Theft / Hacking / Corporate Espionage', mustInclude:[], mustExclude:[] },
+{ id:'CH05', cat:'Cyber – Data Theft / Hacking / Corporate Espionage', query:'section 66 IT Act computer related offences, unauthorized access to computer systems corporate', expectedTop:'Cyber – Data Theft / Hacking / Corporate Espionage', mustInclude:[], mustExclude:[] },
+
+// ─── NEGATIVE / CROSS-CATEGORY TESTS (should NOT misfire) ────────────── 10 tests
+{ id:'X01', cat:'⚡ Cross-Category: No False Positives', query:'I need to buy a new laptop for my office work', expectedTop:null, mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Employment – Wrongful Termination / Industrial Dispute','Family – Divorce (Contested)'], note:'Non-legal query – should return very low confidence or nothing' },
+{ id:'X02', cat:'⚡ Cross-Category: No False Positives', query:'I am going on vacation to Goa next month', expectedTop:null, mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Property – Rent Dispute / Tenant Eviction'], note:'Non-legal query – should return nothing significant' },
+{ id:'X03', cat:'⚡ Cross-Category: No False Positives', query:'employer fired me, salary not paid', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Property – Rent Dispute / Tenant Eviction','Property – Land Acquisition / Compulsory Acquisition / Compensation'], note:'Employment query must NOT fire cheque bounce or property' },
+{ id:'X04', cat:'⚡ Cross-Category: No False Positives', query:'my husband is not giving maintenance after divorce', expectedTop:'Family – Maintenance / Alimony', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Employment – Wrongful Termination / Industrial Dispute'], note:'Maintenance query must NOT fire cheque bounce' },
+{ id:'X05', cat:'⚡ Cross-Category: No False Positives', query:'I want to start a new business and register a company', expectedTop:null, mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Family – Divorce (Contested)','Employment – Wrongful Termination / Industrial Dispute'], note:'Non-dispute – no law should fire strongly' },
+{ id:'X06', cat:'⚡ Cross-Category: No False Positives', query:'builder is not giving flat possession after 5 years', expectedTop:'Property – RERA Disputes / Builder Fraud', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Employment – Wrongful Termination / Industrial Dispute'], note:'RERA must fire, cheque bounce must NOT' },
+{ id:'X07', cat:'⚡ Cross-Category: No False Positives', query:'landlord is not returning my security deposit', expectedTop:'Property – Rent Dispute / Tenant Eviction', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Employment – Wrongful Termination / Industrial Dispute'], note:'Rent must fire, not employment/cheque bounce' },
+{ id:'X08', cat:'⚡ Cross-Category: No False Positives', query:'wife asking for divorce and maintenance and custody', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Property – Land Acquisition / Compulsory Acquisition / Compensation'], note:'Family law must dominate, cheque bounce must NOT fire' },
+{ id:'X09', cat:'⚡ Cross-Category: No False Positives', query:'my friend borrowed money and is not returning it, I have signed receipt', expectedTop:'Civil – Money Recovery / Debt Recovery', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Employment – Wrongful Termination / Industrial Dispute'], note:'Money recovery — cheque bounce must NOT fire without cheque mention' },
+{ id:'X10', cat:'⚡ Cross-Category: No False Positives', query:'government took my agricultural land for road construction, they paid very little', expectedTop:'Property – Land Acquisition / Compulsory Acquisition / Compensation', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Employment – Wrongful Termination / Industrial Dispute'], note:'Land acquisition must fire, employment/cheque bounce must NOT' },
+
+// ─── FAMILY: CHRISTIAN DIVORCE ────────────── 4 tests
+{ id:'CD01', cat:'Family – Christian Marriage & Divorce (Indian Divorce Act)', query:'I am Christian and want to file for divorce, my spouse committed adultery, Indian Divorce Act', expectedTop:'Family – Christian Marriage & Divorce (Indian Divorce Act)', mustInclude:[], mustExclude:[] },
+{ id:'CD02', cat:'Family – Christian Marriage & Divorce (Indian Divorce Act)', query:'Christian marriage dissolution, husband has deserted me, divorce under Divorce Act 1869', expectedTop:'Family – Christian Marriage & Divorce (Indian Divorce Act)', mustInclude:[], mustExclude:[] },
+{ id:'CD03', cat:'Family – Christian Marriage & Divorce (Indian Divorce Act)', query:'Catholic annulment, church divorce, how do I get civil divorce under Indian Christian law', expectedTop:'Family – Christian Marriage & Divorce (Indian Divorce Act)', mustInclude:[], mustExclude:[] },
+{ id:'CD04', cat:'Family – Christian Marriage & Divorce (Indian Divorce Act)', query:'Christian couple divorce petition high court, Indian Divorce Act 10 grounds', expectedTop:'Family – Christian Marriage & Divorce (Indian Divorce Act)', mustInclude:[], mustExclude:[] },
+
+// ─── FAMILY: MUSLIM MAINTENANCE ────────────── 4 tests
+{ id:'MM01', cat:'Family – Muslim Maintenance (MWPA / Iddat / Mahr)', query:'my Muslim husband gave talaq and is not paying iddat maintenance and mahr amount', expectedTop:'Family – Muslim Maintenance (MWPA / Iddat / Mahr)', mustInclude:[], mustExclude:[] },
+{ id:'MM02', cat:'Family – Muslim Maintenance (MWPA / Iddat / Mahr)', query:'Muslim wife maintenance rights after divorce, MWPA 2019, husband must pay maintenance', expectedTop:'Family – Muslim Maintenance (MWPA / Iddat / Mahr)', mustInclude:[], mustExclude:[] },
+{ id:'MM03', cat:'Family – Muslim Maintenance (MWPA / Iddat / Mahr)', query:'mehr amount not paid by husband, Muslim marriage mahr recovery, iddat period maintenance', expectedTop:'Family – Muslim Maintenance (MWPA / Iddat / Mahr)', mustInclude:[], mustExclude:[] },
+{ id:'MM04', cat:'Family – Muslim Maintenance (MWPA / Iddat / Mahr)', query:'Muslim divorced woman maintenance rights, Supreme Court Shah Bano, fair provision', expectedTop:'Family – Muslim Maintenance (MWPA / Iddat / Mahr)', mustInclude:[], mustExclude:[] },
+
+// ─── CIVIL: SPECIFIC PERFORMANCE ────────────── 4 tests
+{ id:'SP01', cat:'Civil – Specific Performance / Declaration', query:'I entered into an agreement to sell but seller refusing to execute sale deed, specific performance suit', expectedTop:'Civil – Specific Performance / Declaration', mustInclude:[], mustExclude:[] },
+{ id:'SP02', cat:'Civil – Specific Performance / Declaration', query:'contract for construction not performed, specific performance of contract, section 10 Specific Relief Act', expectedTop:'Civil – Specific Performance / Declaration', mustInclude:[], mustExclude:[] },
+{ id:'SP03', cat:'Civil – Specific Performance / Declaration', query:'declaratory decree suit, I want court to declare that I am the rightful owner of property', expectedTop:'Civil – Specific Performance / Declaration', mustInclude:[], mustExclude:[] },
+{ id:'SP04', cat:'Civil – Specific Performance / Declaration', query:'specific performance of agreement to sell house, seller took advance and is now backing out', expectedTop:'Civil – Specific Performance / Declaration', mustInclude:[], mustExclude:[] },
+
+// ─── CRIMINAL: BAIL / BNSS ────────────── 5 tests
+{ id:'BA01', cat:'Criminal – BNSS (Bail / Anticipatory Bail / Criminal Procedure)', query:'my brother was arrested last night, I need anticipatory bail application in high court', expectedTop:'Criminal – BNSS (Bail / Anticipatory Bail / Criminal Procedure)', mustInclude:[], mustExclude:[] },
+{ id:'BA02', cat:'Criminal – BNSS (Bail / Anticipatory Bail / Criminal Procedure)', query:'bail application in sessions court, FIR filed under BNS 318, accused in judicial custody', expectedTop:'Criminal – BNSS (Bail / Anticipatory Bail / Criminal Procedure)', mustInclude:[], mustExclude:[] },
+{ id:'BA03', cat:'Criminal – BNSS (Bail / Anticipatory Bail / Criminal Procedure)', query:'anticipatory bail before arrest, CBI case, fear of arrest, how to apply Section 482 BNSS', expectedTop:'Criminal – BNSS (Bail / Anticipatory Bail / Criminal Procedure)', mustInclude:[], mustExclude:[] },
+{ id:'BA04', cat:'Criminal – BNSS (Bail / Anticipatory Bail / Criminal Procedure)', query:'police refused to give bail at station level, magistrate bail application, default bail rights', expectedTop:'Criminal – BNSS (Bail / Anticipatory Bail / Criminal Procedure)', mustInclude:[], mustExclude:[] },
+{ id:'BA05', cat:'Criminal – BNSS (Bail / Anticipatory Bail / Criminal Procedure)', query:'charge sheet not filed within 60 days, default bail under BNSS section 187, statutory bail', expectedTop:'Criminal – BNSS (Bail / Anticipatory Bail / Criminal Procedure)', mustInclude:[], mustExclude:[] },
+
+// ─── FAMILY: HAMA / ADOPTION ────────────── 4 tests
+{ id:'HA01', cat:'Family – Hindu Adoption & Maintenance (HAMA)', query:'want to legally adopt a child, Hindu adoption procedure, HAMA 1956 requirements', expectedTop:'Family – Hindu Adoption & Maintenance (HAMA)', mustInclude:[], mustExclude:[] },
+{ id:'HA02', cat:'Family – Hindu Adoption & Maintenance (HAMA)', query:'adoption deed validity challenge, adopted son being denied inheritance by biological children', expectedTop:'Family – Hindu Adoption & Maintenance (HAMA)', mustInclude:[], mustExclude:[] },
+{ id:'HA03', cat:'Family – Hindu Adoption & Maintenance (HAMA)', query:'legal adoption of nephew, how to adopt within family under Hindu law, HAMA formalities', expectedTop:'Family – Hindu Adoption & Maintenance (HAMA)', mustInclude:[], mustExclude:[] },
+{ id:'HA04', cat:'Family – Hindu Adoption & Maintenance (HAMA)', query:'Hindu adoption maintenance act, parents want to adopt a child, CARA registration needed', expectedTop:'Family – Hindu Adoption & Maintenance (HAMA)', mustInclude:[], mustExclude:[] },
+
+// ─── CIVIL: RIGHTS OF PERSONS WITH DISABILITIES ────────────── 4 tests
+{ id:'DI01', cat:'Civil – Rights of Persons with Disabilities', query:'my physically disabled employee was discriminated against and denied promotion, disability rights law', expectedTop:'Civil – Rights of Persons with Disabilities', mustInclude:[], mustExclude:[] },
+{ id:'DI02', cat:'Civil – Rights of Persons with Disabilities', query:'school is refusing admission to child with autism, disability discrimination in education', expectedTop:'Civil – Rights of Persons with Disabilities', mustInclude:[], mustExclude:[] },
+{ id:'DI03', cat:'Civil – Rights of Persons with Disabilities', query:'person with disability rights act 2016, reservation in government jobs, disability certificate denial', expectedTop:'Civil – Rights of Persons with Disabilities', mustInclude:[], mustExclude:[] },
+{ id:'DI04', cat:'Civil – Rights of Persons with Disabilities', query:'wheelchair user denied access to public building, RPwD act violation, accessibility rights', expectedTop:'Civil – Rights of Persons with Disabilities', mustInclude:[], mustExclude:[] },
+
+// ─── LIVELIHOOD: STREET VENDORS ────────────── 4 tests
+{ id:'SV01', cat:'Livelihood – Street Vendors Act', query:'municipality forcibly removed my street vending stall, Street Vendors Act rights, TVC certificate', expectedTop:'Livelihood – Street Vendors Act', mustInclude:[], mustExclude:[] },
+{ id:'SV02', cat:'Livelihood – Street Vendors Act', query:'hawker zone rights, street vendor certificate not issued by local authority, SVPLA act 2014', expectedTop:'Livelihood – Street Vendors Act', mustInclude:[], mustExclude:[] },
+{ id:'SV03', cat:'Livelihood – Street Vendors Act', query:'my thela was seized by police without notice, street vendor rights protection, how to complain', expectedTop:'Livelihood – Street Vendors Act', mustInclude:[], mustExclude:[] },
+{ id:'SV04', cat:'Livelihood – Street Vendors Act', query:'town vending committee, my name removed from hawker list, how to challenge eviction of street vendor', expectedTop:'Livelihood – Street Vendors Act', mustInclude:[], mustExclude:[] },
+
+// ─── CIVIL: TRANSGENDER ────────────── 4 tests
+{ id:'TG01', cat:'Civil – Transgender Persons Protection Act', query:'I am a transgender person being denied job by company due to my gender identity, discrimination', expectedTop:'Civil – Transgender Persons Protection Act', mustInclude:[], mustExclude:[] },
+{ id:'TG02', cat:'Civil – Transgender Persons Protection Act', query:'transgender person rights, how to change gender in documents, self-identification certificate', expectedTop:'Civil – Transgender Persons Protection Act', mustInclude:[], mustExclude:[] },
+{ id:'TG03', cat:'Civil – Transgender Persons Protection Act', query:'abuse of transgender person by family, thrown out of house, Transgender Persons Act 2019', expectedTop:'Civil – Transgender Persons Protection Act', mustInclude:[], mustExclude:[] },
+{ id:'TG04', cat:'Civil – Transgender Persons Protection Act', query:'national council for transgender persons, complaint against government authority for discrimination', expectedTop:'Civil – Transgender Persons Protection Act', mustInclude:[], mustExclude:[] },
+
+// ─── FAMILY: PARSI DIVORCE ────────────── 3 tests
+{ id:'PA01', cat:'Family – Parsi Marriage & Divorce (PMDA)', query:'I am a Parsi and want to file for divorce, Parsi Marriage and Divorce Act Parsi court', expectedTop:'Family – Parsi Marriage & Divorce (PMDA)', mustInclude:[], mustExclude:[] },
+{ id:'PA02', cat:'Family – Parsi Marriage & Divorce (PMDA)', query:'Parsi divorce proceedings, Special Marriage Delegates, Parsi matrimonial court Mumbai', expectedTop:'Family – Parsi Marriage & Divorce (PMDA)', mustInclude:[], mustExclude:[] },
+{ id:'PA03', cat:'Family – Parsi Marriage & Divorce (PMDA)', query:'Parsi marriage dissolution, PMDA 1936, delegates matrimonial court Parsi couple', expectedTop:'Family – Parsi Marriage & Divorce (PMDA)', mustInclude:[], mustExclude:[] },
+
+// ─── CRIMINAL: ASSAULT ────────────── 4 tests
+{ id:'AS01', cat:'Criminal – BNS (Assault / Hurt / Grievous Hurt)', query:'neighbour attacked me with a stick, I have injuries and medical report, how to file FIR', expectedTop:'Criminal – BNS (Assault / Hurt / Grievous Hurt)', mustInclude:[], mustExclude:[] },
+{ id:'AS02', cat:'Criminal – BNS (Assault / Hurt / Grievous Hurt)', query:'grievous hurt caused by road rage attacker, acid thrown at face, BNS section 117', expectedTop:'Criminal – BNS (Assault / Hurt / Grievous Hurt)', mustInclude:[], mustExclude:[] },
+{ id:'AS03', cat:'Criminal – BNS (Assault / Hurt / Grievous Hurt)', query:'physical assault in public place, aggressor hit me, medical report ready, FIR filed, what next', expectedTop:'Criminal – BNS (Assault / Hurt / Grievous Hurt)', mustInclude:[], mustExclude:[] },
+{ id:'AS04', cat:'Criminal – BNS (Assault / Hurt / Grievous Hurt)', query:'attempt to murder case, accused attacked with knife, section 109 BNS, bail conditions', expectedTop:'Criminal – BNS (Assault / Hurt / Grievous Hurt)', mustInclude:[], mustExclude:[] },
+
+// ─── JUDICIAL SEPARATION ────────────── 3 tests
+{ id:'JS01', cat:'Family – Judicial Separation / Restitution of Conjugal Rights', query:'I want judicial separation without full divorce, Sec 10 HMA, living separately but no divorce yet', expectedTop:'Family – Judicial Separation / Restitution of Conjugal Rights', mustInclude:[], mustExclude:[] },
+{ id:'JS02', cat:'Family – Judicial Separation / Restitution of Conjugal Rights', query:'restitution of conjugal rights petition, my wife left without reason and refuses to return', expectedTop:'Family – Judicial Separation / Restitution of Conjugal Rights', mustInclude:[], mustExclude:[] },
+{ id:'JS03', cat:'Family – Judicial Separation / Restitution of Conjugal Rights', query:'section 9 HMA conjugal rights petition, husband walked out of matrimonial home unjustifiably', expectedTop:'Family – Judicial Separation / Restitution of Conjugal Rights', mustInclude:[], mustExclude:[] },
+
+
+// ─── ADDITIONAL EMPLOYMENT TESTS ─────────────────────── 15 tests
+{ id:'E34', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'employer deducted salary for days I was absent due to illness, arbitrary salary deduction', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'E35', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'contract employee terminated before end of contract period, premature contract termination employment', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E36', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'employer threatening to terminate if I join union, trade union rights under labour law', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E37', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'got fired after raising health and safety concerns, whistleblower protection employment', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E38', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'appointment letter says 2 months notice but employer only gave 1 week, notice period violation', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E39', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'company not registered under ESIC but employees qualify for ESI benefit, how to complain to ESIC', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E40', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'PF accumulated amount very low, employer depositing less than actual, EPFO audit', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E41', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'gratuity eligibility 4 years 8 months continuous service, counting days qualifying continuous service', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E42', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'contractor employees PF not paid by contractor, can principal employer be held liable for PF', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E43', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'PF account not transferred to new employer after job change, UAN inactive after resignation', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E44', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'male employee sexually harassed by female supervisor, POSH act applies to male victims too', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+{ id:'E45', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'client of company sexually harassing my employee at client site, POSH obligations extended workplace', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+{ id:'E46', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'POSH complaint dismissed by ICC without proper inquiry, appeal against ICC findings', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+{ id:'E47', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'domestic worker sexually harassed by employer, does POSH cover domestic workers unorganized sector', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+{ id:'E48', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'employer has no internal complaints committee more than 10 employees POSH Act violation penalty', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+
+// ─── ADDITIONAL FAMILY TESTS ─────────────────────── 20 tests
+{ id:'F43', cat:'Family – Divorce (Contested)', query:'husband filed 498A false dowry case against me, I want to get divorce and fight false case', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+{ id:'F44', cat:'Family – Divorce (Contested)', query:'my spouse is an alcoholic and abuses children, divorce on grounds of cruelty and neglect of children', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+{ id:'F45', cat:'Family – Divorce (Contested)', query:'husband living abroad not responding, deemed divorce after years of desertion HMA', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+{ id:'F46', cat:'Family – Child Custody / Guardianship', query:'mother wants to take child to foreign country for settlement after divorce, father opposing relocation', expectedTop:'Family – Child Custody / Guardianship', mustInclude:[], mustExclude:[] },
+{ id:'F47', cat:'Family – Child Custody / Guardianship', query:'child refuses to meet the parent during custody visitation, how to enforce visitation order', expectedTop:'Family – Child Custody / Guardianship', mustInclude:[], mustExclude:[] },
+{ id:'F48', cat:'Family – Maintenance / Alimony', query:'I am working husband but wife earns double my income and filed maintenance, can I refuse to pay', expectedTop:'Family – Maintenance / Alimony', mustInclude:[], mustExclude:[] },
+{ id:'F49', cat:'Family – Maintenance / Alimony', query:'maintenance order passed but husband is hiding income to avoid paying, contempt of court', expectedTop:'Family – Maintenance / Alimony', mustInclude:[], mustExclude:[] },
+{ id:'F50', cat:'Family – Domestic Violence', query:'husband has second wife and is neglecting me, denying money for household expenses domestic violence', expectedTop:'Family – Domestic Violence', mustInclude:[], mustExclude:[] },
+{ id:'F51', cat:'Family – Domestic Violence', query:'I want to leave the matrimonial home, residence order under DV act to stay in the shared house', expectedTop:'Family – Domestic Violence', mustInclude:[], mustExclude:[] },
+{ id:'F52', cat:'Family – Senior Citizens Maintenance & Welfare', query:'senior citizen property transferred but son is harassing and not caring, reverse gift deed', expectedTop:'Family – Senior Citizens Maintenance & Welfare', mustInclude:[], mustExclude:[] },
+{ id:'F53', cat:'Family – Senior Citizens Maintenance & Welfare', query:'old age parents being neglected by all children, maintenance tribunal complaint, who will maintain', expectedTop:'Family – Senior Citizens Maintenance & Welfare', mustInclude:[], mustExclude:[] },
+{ id:'F54', cat:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', query:'husband said talaq three times on phone call, is oral triple talaq valid after 2019 law', expectedTop:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', mustInclude:[], mustExclude:[] },
+{ id:'F55', cat:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', query:'halala marriage being forced on divorced Muslim woman, illegal halala, how to file complaint', expectedTop:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', mustInclude:[], mustExclude:[] },
+{ id:'F56', cat:'Family – Muslim Maintenance (MWPA / Iddat / Mahr)', query:'Muslim wife maintenance beyond iddat period, fair and reasonable provision after divorce', expectedTop:'Family – Muslim Maintenance (MWPA / Iddat / Mahr)', mustInclude:[], mustExclude:[] },
+{ id:'F57', cat:'Family – Special Marriage Act (Court Marriage)', query:'my parents are threatening to stop our court marriage, police protection for court marriage SMA', expectedTop:'Family – Special Marriage Act (Court Marriage)', mustInclude:[], mustExclude:[] },
+{ id:'F58', cat:'Family – Special Marriage Act (Court Marriage)', query:'inter-religious couple, love marriage, we need court marriage certificate, SMA 30 day notice', expectedTop:'Family – Special Marriage Act (Court Marriage)', mustInclude:[], mustExclude:[] },
+{ id:'F59', cat:'Family – Hindu Adoption & Maintenance (HAMA)', query:'I was adopted as a child but now biological parents claiming their property, adoption validity', expectedTop:'Family – Hindu Adoption & Maintenance (HAMA)', mustInclude:[], mustExclude:[] },
+{ id:'F60', cat:'Family – Judicial Separation / Restitution of Conjugal Rights', query:'I filed restitution of conjugal rights but my wife not complying with court order, what next', expectedTop:'Family – Judicial Separation / Restitution of Conjugal Rights', mustInclude:[], mustExclude:[] },
+{ id:'F61', cat:'Family – Christian Marriage & Divorce (Indian Divorce Act)', query:'Christian couple separated for 2 years wanting divorce by mutual consent under Indian Divorce Act', expectedTop:'Family – Christian Marriage & Divorce (Indian Divorce Act)', mustInclude:[], mustExclude:[] },
+{ id:'F62', cat:'Family – Parsi Marriage & Divorce (PMDA)', query:'Parsi woman seeking divorce from alcoholic husband under PMDA, what are the grounds available', expectedTop:'Family – Parsi Marriage & Divorce (PMDA)', mustInclude:[], mustExclude:[] },
+
+// ─── ADDITIONAL CRIMINAL TESTS ─────────────────────── 15 tests
+{ id:'CR09', cat:'Criminal – BNS (Fraud / Cheating)', query:'friend cheated me by taking money for fake land deal, criminal breach of trust fraud FIR', expectedTop:'Criminal – BNS (Fraud / Cheating)', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'CR10', cat:'Criminal – BNS (Fraud / Cheating)', query:'ponzi scheme investment fraud, company promised 30% returns and vanished, criminal case', expectedTop:'Criminal – BNS (Fraud / Cheating)', mustInclude:[], mustExclude:[] },
+{ id:'CR11', cat:'Criminal – BNS (Fraud / Cheating)', query:'impersonation fraud, someone used my identity documents for bank loan, identity theft crime', expectedTop:'Criminal – BNS (Fraud / Cheating)', mustInclude:[], mustExclude:[] },
+{ id:'CR12', cat:'Criminal – BNS (Assault / Hurt / Grievous Hurt)', query:'gang members beat me and broke my arm during robbery, grievous hurt case, FIR filed', expectedTop:'Criminal – BNS (Assault / Hurt / Grievous Hurt)', mustInclude:[], mustExclude:[] },
+{ id:'CR13', cat:'Criminal – BNS (Assault / Hurt / Grievous Hurt)', query:'road rage, other driver got out and hit me with a rod, serious injury, assault BNS', expectedTop:'Criminal – BNS (Assault / Hurt / Grievous Hurt)', mustInclude:[], mustExclude:[] },
+{ id:'CR14', cat:'Criminal – BNSS (Bail / Anticipatory Bail / Criminal Procedure)', query:'my husband is in jail for 45 days without charge sheet, how to get bail or release', expectedTop:'Criminal – BNSS (Bail / Anticipatory Bail / Criminal Procedure)', mustInclude:[], mustExclude:[] },
+{ id:'CR15', cat:'Criminal – BNSS (Bail / Anticipatory Bail / Criminal Procedure)', query:'police threatening to arrest me in a property dispute case, I need anticipatory bail application', expectedTop:'Criminal – BNSS (Bail / Anticipatory Bail / Criminal Procedure)', mustInclude:[], mustExclude:[] },
+{ id:'CR16', cat:'Criminal – Prevention of Corruption (Bribery)', query:'land registrar demanding money to register my property, anticorruption lokayukta trap', expectedTop:'Criminal – Prevention of Corruption (Bribery)', mustInclude:[], mustExclude:[] },
+{ id:'CR17', cat:'Criminal – NDPS (Drug Offences)', query:'police planted drugs on me, false NDPS case, how to challenge false drug seizure case', expectedTop:'Criminal – NDPS (Drug Offences)', mustInclude:[], mustExclude:[] },
+{ id:'CR18', cat:'Criminal – NDPS (Drug Offences)', query:'accused of drug peddling, NDPS section 20 cannabis case, bail very difficult, what to do', expectedTop:'Criminal – NDPS (Drug Offences)', mustInclude:[], mustExclude:[] },
+{ id:'CR19', cat:'Criminal – PMLA (Money Laundering)', query:'shell companies used by relative for money laundering, ED investigating, I was director in company', expectedTop:'Criminal – PMLA (Money Laundering)', mustInclude:[], mustExclude:[] },
+{ id:'CR20', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'person settled cheque bounce matter outside court, how to withdraw case under compounding', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+{ id:'CR21', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'cheque bounce case filed against me wrongly, cheque was given as security not payment', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+{ id:'CR22', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'multiple cheques dishonoured from same person, can I file single complaint or multiple sec 138 cases', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+{ id:'CR23', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'accused in cheque bounce case, I have defence that cheque was stolen and used without my consent', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+
+// ─── ADDITIONAL PROPERTY TESTS ─────────────────────── 15 tests
+{ id:'P09', cat:'Property – Hindu Succession / Inheritance Dispute', query:'widow rights in husbands ancestral property, in-laws claiming she has no rights after husband died', expectedTop:'Property – Hindu Succession / Inheritance Dispute', mustInclude:[], mustExclude:[] },
+{ id:'P10', cat:'Property – Hindu Succession / Inheritance Dispute', query:'father gave all property to one son in will, other children challenging under Hindu succession class I heirs', expectedTop:'Property – Hindu Succession / Inheritance Dispute', mustInclude:[], mustExclude:[] },
+{ id:'S09', cat:'Succession – Will Dispute / Probate', query:'no will, deceased had both self acquired and ancestral property, how to divide among heirs', expectedTop:'Succession – Will Dispute / Probate', mustInclude:[], mustExclude:[] },
+{ id:'S10', cat:'Succession – Will Dispute / Probate', query:'nominee in bank account vs legal heir, who has priority right to claim the deceased account balance', expectedTop:'Succession – Will Dispute / Probate', mustInclude:[], mustExclude:[] },
+{ id:'PT17', cat:'Property – Rent Dispute / Tenant Eviction', query:'tenant has been living in my property for 25 years without lease, claiming tenancy rights, eviction', expectedTop:'Property – Rent Dispute / Tenant Eviction', mustInclude:[], mustExclude:[] },
+{ id:'PT18', cat:'Property – Rent Dispute / Tenant Eviction', query:'landlord cutting electricity and water to force tenant out, illegal coercive eviction tactics', expectedTop:'Property – Rent Dispute / Tenant Eviction', mustInclude:[], mustExclude:[] },
+{ id:'PT19', cat:'Property – RERA Disputes / Builder Fraud', query:'flat possession given but occupancy certificate not obtained by builder, OC missing from builder', expectedTop:'Property – RERA Disputes / Builder Fraud', mustInclude:[], mustExclude:[] },
+{ id:'PT20', cat:'Property – RERA Disputes / Builder Fraud', query:'builder sold same flat to two different buyers, double allotment fraud, RERA complaint', expectedTop:'Property – RERA Disputes / Builder Fraud', mustInclude:[], mustExclude:[] },
+{ id:'TR07', cat:'Property – Transfer of Property / Sale Deed Dispute', query:'power of attorney holder sold my property without my knowledge, illegal sale by POA', expectedTop:'Property – Transfer of Property / Sale Deed Dispute', mustInclude:[], mustExclude:[] },
+{ id:'TR08', cat:'Property – Transfer of Property / Sale Deed Dispute', query:'property bought from fraudster who had no title, original owner filing case, bona fide purchaser', expectedTop:'Property – Transfer of Property / Sale Deed Dispute', mustInclude:[], mustExclude:[] },
+{ id:'BD06', cat:'Property – Boundary Dispute / Encroachment', query:'municipality is trying to demolish part of my house claiming it is on road widening alignment', expectedTop:'Property – Boundary Dispute / Encroachment', mustInclude:[], mustExclude:[] },
+{ id:'CI06', cat:'Civil – Partition Suit', query:'one co-owner of property wants to sell but other refuses, seeking partition by court', expectedTop:'Civil – Partition Suit', mustInclude:[], mustExclude:[] },
+{ id:'LA09', cat:'Property – Land Acquisition / Compulsory Acquisition / Compensation', query:'my land was acquired 15 years ago, award passed but compensation never paid, delayed payment interest', expectedTop:'Property – Land Acquisition / Compulsory Acquisition / Compensation', mustInclude:[], mustExclude:[] },
+{ id:'LA10', cat:'Property – Land Acquisition / Compulsory Acquisition / Compensation', query:'land acquisition lapse, government did not take possession in 5 years, RFCTLARR lapse of acquisition', expectedTop:'Property – Land Acquisition / Compulsory Acquisition / Compensation', mustInclude:[], mustExclude:[] },
+{ id:'MR09', cat:'Civil – Money Recovery / Debt Recovery', query:'partner in partnership firm stole firm money, dissolution of firm and recovery of dues', expectedTop:'Civil – Money Recovery / Debt Recovery', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+
+// ─── ADDITIONAL CYBER TESTS ─────────────────────── 10 tests
+{ id:'C19', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'SIM swap fraud, my mobile number was ported without my consent and bank accounts drained', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:[] },
+{ id:'C20', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'fake loan app extracted all my contacts and photos, threatening to send morphed photos to contacts', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:[] },
+{ id:'C21', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'part time job fraud online, asked to like youtube videos for money, paid registration fee and cheated', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:[] },
+{ id:'C22', cat:'Cyber – Online Harassment / Cyberstalking / Defamation', query:'my competitor posted false negative reviews about my restaurant on Google and Zomato, defamation', expectedTop:'Cyber – Online Harassment / Cyberstalking / Defamation', mustInclude:[], mustExclude:[] },
+{ id:'C23', cat:'Cyber – Online Harassment / Cyberstalking / Defamation', query:'someone created fake Facebook account using my photo and is posting obscene content', expectedTop:'Cyber – Online Harassment / Cyberstalking / Defamation', mustInclude:[], mustExclude:[] },
+{ id:'C24', cat:'Cyber – Data Theft / Hacking / Corporate Espionage', query:'employee leaked proprietary customer list to competitor before resigning, trade secret theft', expectedTop:'Cyber – Data Theft / Hacking / Corporate Espionage', mustInclude:[], mustExclude:[] },
+{ id:'C25', cat:'Cyber – DPDP Act (Data Privacy)', query:'my health records shared by hospital with insurance company without my consent, data breach', expectedTop:'Cyber – DPDP Act (Data Privacy)', mustInclude:[], mustExclude:[] },
+{ id:'C26', cat:'Cyber – DPDP Act (Data Privacy)', query:'e-commerce company sending spam using my data which I never consented to share with third parties', expectedTop:'Cyber – DPDP Act (Data Privacy)', mustInclude:[], mustExclude:[] },
+{ id:'C27', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'electricity board impersonation fraud, fake payment link sent, I paid on fake site lost 15000', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:[] },
+{ id:'C28', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'travel booking fraud, hotel not as advertised, travel agent disappeared, flight booking fake', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:[] },
+
+// ─── ADDITIONAL CONSTITUTIONAL / PIL TESTS ─────────────────────── 6 tests
+{ id:'CO07', cat:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', query:'school denying admission to girl child on basis of gender, fundamental rights article 14 15 violation', expectedTop:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', mustInclude:[], mustExclude:[] },
+{ id:'CO08', cat:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', query:'government deleted my name from voter list arbitrarily, article 326 writ to restore voter rights', expectedTop:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', mustInclude:[], mustExclude:[] },
+{ id:'CO09', cat:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', query:'police atrocity, custodial torture, habeas corpus petition for person in police custody', expectedTop:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', mustInclude:[], mustExclude:[] },
+{ id:'CO10', cat:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', query:'government hospital charging poor patients for free treatment, PIL for right to health article 21', expectedTop:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', mustInclude:[], mustExclude:[] },
+{ id:'CO11', cat:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', query:'certiorari writ to quash government order that is arbitrary and unreasonable, judicial review', expectedTop:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', mustInclude:[], mustExclude:[] },
+{ id:'CO12', cat:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', query:'prohibition writ against lower court that is exceeding its jurisdiction in my matter', expectedTop:'Constitutional – PIL / Writ Petition (High Court / Supreme Court)', mustInclude:[], mustExclude:[] },
+
+// ─── ADDITIONAL MOTOR ACCIDENT ─────────────────────── 5 tests
+{ id:'MA09', cat:'Motor Accident Claims / Personal Injury', query:'pedestrian knocked down by car on footpath, who is liable, motor accident claim process', expectedTop:'Motor Accident Claims / Personal Injury', mustInclude:[], mustExclude:[] },
+{ id:'MA10', cat:'Motor Accident Claims / Personal Injury', query:'drunk driver hit my car, police report done, claim from drunk driver insurance, what to do', expectedTop:'Motor Accident Claims / Personal Injury', mustInclude:[], mustExclude:[] },
+{ id:'MA11', cat:'Motor Accident Claims / Personal Injury', query:'my daughter was killed in a bus accident on national highway, MACT compensation claim for death', expectedTop:'Motor Accident Claims / Personal Injury', mustInclude:[], mustExclude:[] },
+{ id:'MA12', cat:'Motor Accident Claims / Personal Injury', query:'accident insurance company saying my vehicle had no fitness certificate, denying claim, how to fight', expectedTop:'Motor Accident Claims / Personal Injury', mustInclude:[], mustExclude:[] },
+{ id:'MA13', cat:'Motor Accident Claims / Personal Injury', query:'whiplash injury in rear end collision, soft tissue damage, can I claim compensation for this', expectedTop:'Motor Accident Claims / Personal Injury', mustInclude:[], mustExclude:[] },
+
+// ─── ADDITIONAL NRI TESTS ─────────────────────── 5 tests
+{ id:'NR07', cat:'NRI / OCI – Overseas Indian Legal Issues', query:'NRI in Canada, want to file divorce case in India against spouse living in India', expectedTop:'NRI / OCI – Overseas Indian Legal Issues', mustInclude:[], mustExclude:[] },
+{ id:'NR08', cat:'NRI / OCI – Overseas Indian Legal Issues', query:'OCI card cancelled by government, want to challenge OCI cancellation, overseas Indian rights', expectedTop:'NRI / OCI – Overseas Indian Legal Issues', mustInclude:[], mustExclude:[] },
+{ id:'NR09', cat:'NRI / OCI – Overseas Indian Legal Issues', query:'NRI property encroached by local builder in India while I live in USA, urgent action needed', expectedTop:'NRI / OCI – Overseas Indian Legal Issues', mustInclude:[], mustExclude:[] },
+{ id:'NR10', cat:'NRI / OCI – Overseas Indian Legal Issues', query:'NRI tax assessment under Income Tax, DTAA applicability, overseas income taxed in India', expectedTop:'NRI / OCI – Overseas Indian Legal Issues', mustInclude:[], mustExclude:[] },
+{ id:'NR11', cat:'NRI / OCI – Overseas Indian Legal Issues', query:'overseas citizen of India spouse divorce, hague convention child abduction NRI parent', expectedTop:'NRI / OCI – Overseas Indian Legal Issues', mustInclude:[], mustExclude:[] },
+
+// ─── ADDITIONAL CIVIL TESTS ─────────────────────── 15 tests
+{ id:'MR10', cat:'Civil – Money Recovery / Debt Recovery', query:'chit fund company not paying maturity amount, how to recover from chit fund fraud company', expectedTop:'Civil – Money Recovery / Debt Recovery', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'MR11', cat:'Civil – Money Recovery / Debt Recovery', query:'insurance company not paying claim after settlement approval, recovery from insurer', expectedTop:'Civil – Money Recovery / Debt Recovery', mustInclude:[], mustExclude:[] },
+{ id:'SP05', cat:'Civil – Specific Performance / Declaration', query:'builder took full payment and now refusing to execute registered sale deed, specific performance', expectedTop:'Civil – Specific Performance / Declaration', mustInclude:[], mustExclude:[] },
+{ id:'AR06', cat:'Civil – Arbitration (A&C Act)', query:'interim injunction in arbitration proceedings, section 9 A&C Act, urgent order from court', expectedTop:'Civil – Arbitration (A&C Act)', mustInclude:[], mustExclude:[] },
+{ id:'SA06', cat:'Civil – SARFAESI (Bank NPA / Possession)', query:'bank taking symbolic possession of my house, SARFAESI symbolic possession notice, DRT challenge', expectedTop:'Civil – SARFAESI (Bank NPA / Possession)', mustInclude:[], mustExclude:[] },
+{ id:'IB06', cat:'Civil – IBC (Insolvency & Bankruptcy)', query:'operational creditor filing NCLT petition for insolvency of company that owes me vendor dues', expectedTop:'Civil – IBC (Insolvency & Bankruptcy)', mustInclude:[], mustExclude:[] },
+{ id:'NC06', cat:'Civil – Companies Act / NCLT (Corporate)', query:'promoter diverting company funds for personal use, oppression and mismanagement NCLT petition', expectedTop:'Civil – Companies Act / NCLT (Corporate)', mustInclude:[], mustExclude:[] },
+{ id:'GS06', cat:'Tax – GST (Goods & Services Tax)', query:'GST officer demanding bribe for clearance of GST refund, anti-corruption complaint', expectedTop:'Tax – GST (Goods & Services Tax)', mustInclude:[], mustExclude:[] },
+{ id:'IP06', cat:'IP – Trademark / Copyright / Patent Dispute', query:'my book content has been copied by another author, plagiarism and copyright infringement', expectedTop:'IP – Trademark / Copyright / Patent Dispute', mustInclude:[], mustExclude:[] },
+{ id:'IP07', cat:'IP – Trademark / Copyright / Patent Dispute', query:'someone using my brand name for similar products, passing off action, unregistered trademark', expectedTop:'IP – Trademark / Copyright / Patent Dispute', mustInclude:[], mustExclude:[] },
+{ id:'NG06', cat:'Civil – NGT / Environment / Pollution', query:'chemical plant dumping waste in river, water undrinkable, my fish farm destroyed by pollution', expectedTop:'Civil – NGT / Environment / Pollution', mustInclude:[], mustExclude:[] },
+{ id:'DI05', cat:'Civil – Rights of Persons with Disabilities', query:'blind person denied right to vote at polling booth, disability rights election access violation', expectedTop:'Civil – Rights of Persons with Disabilities', mustInclude:[], mustExclude:[] },
+{ id:'SV05', cat:'Livelihood – Street Vendors Act', query:'BMC destroyed my street vending stall without any notice, SVPLA 2014 rights as hawker', expectedTop:'Livelihood – Street Vendors Act', mustInclude:[], mustExclude:[] },
+{ id:'TG05', cat:'Civil – Transgender Persons Protection Act', query:'hospital refusing treatment to transgender person, discrimination in healthcare access', expectedTop:'Civil – Transgender Persons Protection Act', mustInclude:[], mustExclude:[] },
+{ id:'PC06', cat:'Criminal – Prevention of Corruption (Bribery)', query:'school principal demanding capitation fee for admission, education department corruption complaint', expectedTop:'Criminal – Prevention of Corruption (Bribery)', mustInclude:[], mustExclude:[] },
+
+// ─── ADDITIONAL HEALTHCARE TESTS ─────────────────────── 5 tests
+{ id:'HE06', cat:'Healthcare – MTP / PCPNDT (Reproductive Rights)', query:'government doctor refused abortion saying beyond medical opinion even within legal 24 weeks', expectedTop:'Healthcare – MTP / PCPNDT (Reproductive Rights)', mustInclude:[], mustExclude:[] },
+{ id:'HE07', cat:'Healthcare – MTP / PCPNDT (Reproductive Rights)', query:'ultrasound doctor told sex of baby despite no-sex determination law PCPNDT violation complaint', expectedTop:'Healthcare – MTP / PCPNDT (Reproductive Rights)', mustInclude:[], mustExclude:[] },
+{ id:'MH06', cat:'Healthcare – Mental Healthcare Act', query:'relative voluntarily admitted to psychiatric hospital, hospital refusing discharge, illegal detainment', expectedTop:'Healthcare – Mental Healthcare Act', mustInclude:[], mustExclude:[] },
+{ id:'MH07', cat:'Healthcare – Mental Healthcare Act', query:'mental health patient rights, ECT electroconvulsive therapy without consent, rights under MHA 2017', expectedTop:'Healthcare – Mental Healthcare Act', mustInclude:[], mustExclude:[] },
+{ id:'MH08', cat:'Healthcare – Mental Healthcare Act', query:'NIMHANS authority, patient sent to mental facility by family without any official order, rights', expectedTop:'Healthcare – Mental Healthcare Act', mustInclude:[], mustExclude:[] },
+
+// ─── ADDITIONAL CROSS-CATEGORY / NEGATIVE TESTS ─────────────────────── 8 tests
+{ id:'X11', cat:'⚡ Cross-Category: No False Positives', query:'cheque bounce case without mention of any cheque details', expectedTop:null, mustInclude:[], mustExclude:['Criminal – Cheque Bounce'], note:'Word bounce alone must not trigger cheque bounce without cheque context' },
+{ id:'X12', cat:'⚡ Cross-Category: No False Positives', query:'I paid money to a contractor and he did not complete the work, please help', expectedTop:'Criminal – BNS (Fraud / Cheating)', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Employment – Wrongful Termination / Industrial Dispute'], note:'Contractor payment default is fraud/civil, not employment or cheque bounce' },
+{ id:'X13', cat:'⚡ Cross-Category: No False Positives', query:'my employee is not performing, I want to terminate him, what is the process', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Property – Rent Dispute / Tenant Eviction'], note:'Employer asking about termination process — employment law must fire' },
+{ id:'X14', cat:'⚡ Cross-Category: No False Positives', query:'my son met with a car accident and died, insurance is very low', expectedTop:'Motor Accident Claims / Personal Injury', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Employment – Wrongful Termination / Industrial Dispute'], note:'Accident death claim must go to MACT, not employment or cheque bounce' },
+{ id:'X15', cat:'⚡ Cross-Category: No False Positives', query:'my PF account is not credited for 2 years by employer', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Property – Rent Dispute / Tenant Eviction'], note:'PF issue must be employment law' },
+{ id:'X16', cat:'⚡ Cross-Category: No False Positives', query:'RERA complaint, builder gave possession 4 years late, I want penalty and interest', expectedTop:'Property – RERA Disputes / Builder Fraud', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Employment – Wrongful Termination / Industrial Dispute'], note:'RERA complaint must not fire employment or cheque bounce' },
+{ id:'X17', cat:'⚡ Cross-Category: No False Positives', query:'wife demands maintenance and custody of child, divorce pending in family court', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Property – Land Acquisition / Compulsory Acquisition / Compensation'], note:'Family dispute must not trigger criminal or property' },
+{ id:'X18', cat:'⚡ Cross-Category: No False Positives', query:'neighbours car is parked blocking my garage entry, how to resolve this civil dispute', expectedTop:null, mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Employment – Wrongful Termination / Industrial Dispute'], note:'Minor civil nuisance — cheque bounce and employment must not fire' },
+
+// ─── ADDITIONAL EMPLOYMENT EDGE CASES ─────────── 10 tests
+{ id:'E49', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'employer asking me to resign voluntarily or face termination, constructive dismissal employment', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'E50', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'company transferred me to a different city without consent to force me to quit, constructive dismissal', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'E51', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'bonus not paid by employer for 3 years despite profitability, payment of bonus act violation', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E52', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'employer showing fake PF contribution but not actually depositing in EPFO account', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E53', cat:'Employment – PF / Gratuity / ESI (Unpaid Dues)', query:'maternity leave benefit denied, maternity benefit act violation by employer, how to complain', expectedTop:'Employment – PF / Gratuity / ESI (Unpaid Dues)', mustInclude:[], mustExclude:[] },
+{ id:'E54', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'POSH complaint, respondent boss filed false counter complaint against me after I raised POSH', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+{ id:'E55', cat:'Employment – Sexual Harassment at Workplace (POSH)', query:'sexual comments and jokes by colleagues creating hostile environment, POSH hostile workplace', expectedTop:'Employment – Sexual Harassment at Workplace (POSH)', mustInclude:[], mustExclude:[] },
+{ id:'E56', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'salary withheld for 3 months, company says it will pay later, not paid till now employer dues', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'E57', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'employer fired me on WhatsApp message with no formal letter, wrongful dismissal via message', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+{ id:'E58', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'gig worker platform deactivated my account without reason, rights of gig workers in India', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:[] },
+
+// ─── ADDITIONAL FAMILY EDGE CASES ─────────── 10 tests
+{ id:'F63', cat:'Family – Divorce (Contested)', query:'NRI husband got divorce decree from USA without my knowledge, Indian court does not recognise', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+{ id:'F64', cat:'Family – Divorce (Contested)', query:'second marriage while first wife alive, bigamy case, want divorce and criminal complaint both', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+{ id:'F65', cat:'Family – Maintenance / Alimony', query:'father not paying child support after divorce, maintenance for children under section 125 BNSS', expectedTop:'Family – Maintenance / Alimony', mustInclude:[], mustExclude:[] },
+{ id:'F66', cat:'Family – Child Custody / Guardianship', query:'child abducted by father and hidden in another state, interstate child custody enforcement', expectedTop:'Family – Child Custody / Guardianship', mustInclude:[], mustExclude:[] },
+{ id:'F67', cat:'Family – Domestic Violence', query:'wife falsely accused of domestic violence by in-laws, FIR under DV act, defence strategy', expectedTop:'Family – Domestic Violence', mustInclude:[], mustExclude:[] },
+{ id:'F68', cat:'Family – Senior Citizens Maintenance & Welfare', query:'old mother kicked out of house after transferring property to son, senior citizen welfare act', expectedTop:'Family – Senior Citizens Maintenance & Welfare', mustInclude:[], mustExclude:[] },
+{ id:'F69', cat:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', query:'triple talaq text message sent, 2019 act makes it cognisable offence, how to file FIR', expectedTop:'Family – Muslim Divorce / Triple Talaq / Nikah Dissolution', mustInclude:[], mustExclude:[] },
+{ id:'F70', cat:'Family – Muslim Maintenance (MWPA / Iddat / Mahr)', query:'Muslim divorced wife not getting mahr even after court order, enforcement of mahr decree', expectedTop:'Family – Muslim Maintenance (MWPA / Iddat / Mahr)', mustInclude:[], mustExclude:[] },
+{ id:'F71', cat:'Family – Hindu Adoption & Maintenance (HAMA)', query:'widower Hindu male wants to adopt a girl child, procedure and legal requirements HAMA 1956', expectedTop:'Family – Hindu Adoption & Maintenance (HAMA)', mustInclude:[], mustExclude:[] },
+{ id:'F72', cat:'Family – Judicial Separation / Restitution of Conjugal Rights', query:'restitution of conjugal rights decree passed but wife still refuses to return, can I use it for divorce', expectedTop:'Family – Judicial Separation / Restitution of Conjugal Rights', mustInclude:[], mustExclude:[] },
+
+// ─── ADDITIONAL PROPERTY / CIVIL EDGE CASES ─────────── 10 tests
+{ id:'P11', cat:'Property – Hindu Succession / Inheritance Dispute', query:'son converted to Christianity, can he inherit from Hindu father who died intestate', expectedTop:'Property – Hindu Succession / Inheritance Dispute', mustInclude:[], mustExclude:[] },
+{ id:'S11', cat:'Succession – Will Dispute / Probate', query:'family settlement agreement signed by all heirs but one heir denying it later, enforce settlement', expectedTop:'Succession – Will Dispute / Probate', mustInclude:[], mustExclude:[] },
+{ id:'PT21', cat:'Property – RERA Disputes / Builder Fraud', query:'I withdrew from real estate project within cooling off period but builder not refunding money', expectedTop:'Property – RERA Disputes / Builder Fraud', mustInclude:[], mustExclude:[] },
+{ id:'TR09', cat:'Property – Transfer of Property / Sale Deed Dispute', query:'oral sale agreement of land, seller denying it now, how to prove oral agreement for land', expectedTop:'Property – Transfer of Property / Sale Deed Dispute', mustInclude:[], mustExclude:[] },
+{ id:'CI07', cat:'Civil – Partition Suit', query:'agricultural land partition, co-sharers disputing survey demarcation, partition commissioner', expectedTop:'Civil – Partition Suit', mustInclude:[], mustExclude:[] },
+{ id:'LA11', cat:'Property – Land Acquisition / Compulsory Acquisition / Compensation', query:'advance possession taken before paying compensation, illegal possession under RFCTLARR 2013', expectedTop:'Property – Land Acquisition / Compulsory Acquisition / Compensation', mustInclude:[], mustExclude:[] },
+{ id:'MR12', cat:'Civil – Money Recovery / Debt Recovery', query:'ex-business partner owes me money per dissolution agreement, civil recovery suit', expectedTop:'Civil – Money Recovery / Debt Recovery', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'SP06', cat:'Civil – Specific Performance / Declaration', query:'agreement to sell flat registered but seller died, can I claim specific performance from legal heirs', expectedTop:'Civil – Specific Performance / Declaration', mustInclude:[], mustExclude:[] },
+{ id:'AR07', cat:'Civil – Arbitration (A&C Act)', query:'losing party in arbitration challenging award citing arbitrator bias, challenge under section 12', expectedTop:'Civil – Arbitration (A&C Act)', mustInclude:[], mustExclude:[] },
+{ id:'NC07', cat:'Civil – Companies Act / NCLT (Corporate)', query:'company not paying dividend to shareholders despite profits, section 127 Companies Act violation', expectedTop:'Civil – Companies Act / NCLT (Corporate)', mustInclude:[], mustExclude:[] },
+
+// ─── FINAL BATCH: MIXED SCENARIOS ─────────── 12 tests
+{ id:'MX01', cat:'Criminal – PMLA (Money Laundering)', query:'I gave loan to a person who invested in criminal activity, PMLA notice sent to me, I am innocent', expectedTop:'Criminal – PMLA (Money Laundering)', mustInclude:[], mustExclude:[] },
+{ id:'MX02', cat:'Civil – SARFAESI (Bank NPA / Possession)', query:'I am guarantor for a loan, principal borrower defaulted, bank sending SARFAESI notice to me', expectedTop:'Civil – SARFAESI (Bank NPA / Possession)', mustInclude:[], mustExclude:[] },
+{ id:'MX03', cat:'Civil – IBC (Insolvency & Bankruptcy)', query:'home buyer of stalled real estate project, want to file as financial creditor in IBC proceeding', expectedTop:'Civil – IBC (Insolvency & Bankruptcy)', mustInclude:[], mustExclude:[] },
+{ id:'MX04', cat:'Tax – GST (Goods & Services Tax)', query:'my GST returns filed correctly but officer demanding penalty on technical ground, appeal GST', expectedTop:'Tax – GST (Goods & Services Tax)', mustInclude:[], mustExclude:[] },
+{ id:'MX05', cat:'IP – Trademark / Copyright / Patent Dispute', query:'design of my product copied by competitor, registered design infringement case under Designs Act', expectedTop:'IP – Trademark / Copyright / Patent Dispute', mustInclude:[], mustExclude:[] },
+{ id:'MX06', cat:'Civil – NGT / Environment / Pollution', query:'hotel near my house playing loud music all night, noise pollution exceeding limits, complaint', expectedTop:'Civil – NGT / Environment / Pollution', mustInclude:[], mustExclude:[] },
+{ id:'MX07', cat:'Civil – Rights of Persons with Disabilities', query:'mentally challenged child denied admission in mainstream school, RTE inclusive education rights', expectedTop:'Civil – Rights of Persons with Disabilities', mustInclude:[], mustExclude:[] },
+{ id:'MX08', cat:'Livelihood – Street Vendors Act', query:'vendor zone certificate given but police harassing me daily, protection rights SVPLA 2014', expectedTop:'Livelihood – Street Vendors Act', mustInclude:[], mustExclude:[] },
+{ id:'MX09', cat:'Healthcare – MTP / PCPNDT (Reproductive Rights)', query:'minor rape victim abortion, parents want to terminate pregnancy, what are legal rights', expectedTop:'Healthcare – MTP / PCPNDT (Reproductive Rights)', mustInclude:[], mustExclude:[] },
+{ id:'MX10', cat:'Healthcare – Mental Healthcare Act', query:'person with depression being force-admitted to mental hospital by family, how to secure release', expectedTop:'Healthcare – Mental Healthcare Act', mustInclude:[], mustExclude:[] },
+{ id:'MX11', cat:'Criminal – Prevention of Corruption (Bribery)', query:'passport officer demanding bribe for urgent processing, anti-corruption ACB complaint', expectedTop:'Criminal – Prevention of Corruption (Bribery)', mustInclude:[], mustExclude:[] },
+{ id:'MX12', cat:'Civil – Transgender Persons Protection Act', query:'transgender student denied hostel accommodation at government college, discrimination complaint', expectedTop:'Civil – Transgender Persons Protection Act', mustInclude:[], mustExclude:[] },
+
+// ─── FINAL 5 ─────────────────────────────────────────
+{ id:'Z01', cat:'Employment – Wrongful Termination / Industrial Dispute', query:'employer forcing me to sign resignation letter under duress, I refuse, what are my legal rights', expectedTop:'Employment – Wrongful Termination / Industrial Dispute', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'Z02', cat:'Criminal – Cheque Bounce (NI Act Sec 138)', query:'I received a demand notice for cheque bounce case, time limit to pay has expired, what to do', expectedTop:'Criminal – Cheque Bounce (NI Act Sec 138)', mustInclude:[], mustExclude:[] },
+{ id:'Z03', cat:'Family – Divorce (Contested)', query:'wife has been living with another man for 2 years, adultery and desertion both available as divorce grounds', expectedTop:'Family – Divorce (Contested)', mustInclude:[], mustExclude:[] },
+{ id:'Z04', cat:'Property – RERA Disputes / Builder Fraud', query:'flat purchased 5 years ago still not registered in my name by builder, how to force registration', expectedTop:'Property – RERA Disputes / Builder Fraud', mustInclude:[], mustExclude:['Criminal – Cheque Bounce'] },
+{ id:'Z05', cat:'Cyber – Online Fraud / Financial Cyber Crime', query:'I received call from fake FedEx agent saying parcel seized with drugs, they demanded money and I paid', expectedTop:'Cyber – Online Fraud / Financial Cyber Crime', mustInclude:[], mustExclude:['Criminal – Cheque Bounce','Employment – Wrongful Termination / Industrial Dispute'] },
+
+]; // END TESTS
+
+// ═══════════════════════════════════════════════════════════
+// TEST RUNNER
+// ═══════════════════════════════════════════════════════════
+
+let currentFilter = 'all';
+let results = {};
+
+function getCategories(){
+  const cats = [];
+  const seen = new Set();
+  TESTS.forEach(t => { if(!seen.has(t.cat)){ cats.push(t.cat); seen.add(t.cat); }});
+  return cats;
+}
+
+function buildUI(){
+  const cats = getCategories();
+  const container = document.getElementById('testContainer');
+  container.innerHTML = '';
+
+  // Group tests by category
+  const bycat = {};
+  TESTS.forEach(t => { if(!bycat[t.cat]) bycat[t.cat] = []; bycat[t.cat].push(t); });
+
+  cats.forEach(cat => {
+    const tests = bycat[cat];
+    const sec = document.createElement('div');
+    sec.className = 'category-section';
+    sec.id = 'cat_' + cat.replace(/[^a-zA-Z0-9]/g,'_');
+
+    const header = document.createElement('div');
+    header.className = 'cat-header';
+    header.innerHTML = `<span>${cat}</span><span class="cat-stats" id="cst_${tests[0].id}">${tests.length} tests</span>`;
+    sec.appendChild(header);
+
+    const table = document.createElement('table');
+    table.className = 'test-table';
+    table.innerHTML = `<thead><tr>
+      <th style="width:40px">ID</th>
+      <th style="width:30%">Query</th>
+      <th style="width:22%">Expected Top Law</th>
+      <th style="width:22%">Got (Top Result)</th>
+      <th style="width:60px">Conf</th>
+      <th style="width:70px">Status</th>
+    </tr></thead><tbody id="tbody_${cat.replace(/[^a-zA-Z0-9]/g,'_')}"></tbody>`;
+    sec.appendChild(table);
+    container.appendChild(sec);
+
+    tests.forEach(t => {
+      const tr = document.createElement('tr');
+      tr.className = 'pending';
+      tr.id = 'tr_' + t.id;
+      tr.setAttribute('data-cat', cat);
+      tr.setAttribute('data-query', t.query.toLowerCase());
+      tr.setAttribute('data-expected', t.expectedTop ? t.expectedTop.toLowerCase() : '');
+      tr.innerHTML = `
+        <td><strong>${t.id}</strong></td>
+        <td><div class="query-text">${escHtml(t.query)}${t.note ? `<div style="font-size:10px;color:#999;margin-top:3px;font-style:italic">${escHtml(t.note)}</div>`:''}</div></td>
+        <td><div class="expected-text">${t.expectedTop ? escHtml(t.expectedTop) : '<span style="color:#999">None (negative test)</span>'}</div></td>
+        <td id="got_${t.id}" class="got-text">—</td>
+        <td id="conf_${t.id}" class="conf-score">—</td>
+        <td id="status_${t.id}"><span class="badge-pending">PENDING</span></td>`;
+      document.getElementById('tbody_' + cat.replace(/[^a-zA-Z0-9]/g,'_')).appendChild(tr);
+    });
+  });
+
+  document.getElementById('headerSub').textContent = `${TESTS.length} test cases across ${cats.length} law categories`;
+  document.getElementById('statTotal').textContent = TESTS.length;
+}
+
+async function runAllTests(){
+  const btn = document.querySelector('.btn-run');
+  btn.textContent = '⏳ Running...';
+  btn.disabled = true;
+
+  let pass=0, fail=0, warn=0;
+  const bar = document.getElementById('progressBar');
+  const lbl = document.getElementById('progressLabel');
+
+  for(let i=0; i<TESTS.length; i++){
+    const t = TESTS[i];
+    const result = runSingleTest(t);
+    results[t.id] = result;
+
+    const tr = document.getElementById('tr_' + t.id);
+    const gotEl = document.getElementById('got_' + t.id);
+    const confEl = document.getElementById('conf_' + t.id);
+    const statusEl = document.getElementById('status_' + t.id);
+
+    tr.className = result.status;
+    gotEl.textContent = result.gotTop || '(no match)';
+    gotEl.className = result.status === 'fail' ? 'got-fail' : 'got-text';
+    confEl.textContent = result.gotConf ? result.gotConf + '%' : '—';
+
+    if(result.status === 'pass'){
+      pass++;
+      statusEl.innerHTML = '<span class="badge-pass">✅ PASS</span>';
+    } else if(result.status === 'warn'){
+      warn++;
+      statusEl.innerHTML = `<span class="badge-warn">⚠️ WARN</span><div style="font-size:9px;color:#999;margin-top:2px">${escHtml(result.warnReason||'')}</div>`;
+    } else {
+      fail++;
+      statusEl.innerHTML = `<span class="badge-fail">❌ FAIL</span><div style="font-size:9px;color:var(--fail);margin-top:2px">${escHtml(result.failReason||'')}</div>`;
+    }
+
+    // Update stats
+    document.getElementById('statPass').textContent = pass;
+    document.getElementById('statFail').textContent = fail;
+    document.getElementById('statWarn').textContent = warn;
+    bar.style.width = ((i+1)/TESTS.length*100) + '%';
+    lbl.textContent = `Running ${i+1}/${TESTS.length} — ${t.id}: ${t.query.substring(0,50)}...`;
+
+    // Yield to browser
+    if(i % 10 === 0) await new Promise(r => setTimeout(r, 0));
+  }
+
+  bar.style.width = '100%';
+  lbl.textContent = `Complete: ${pass} pass · ${fail} fail · ${warn} warn`;
+  btn.textContent = '▶ Run All Tests';
+  btn.disabled = false;
+
+  const total = TESTS.length;
+  const pct = Math.round((pass/total)*100);
+  const summaryBox = document.getElementById('summaryBox');
+  const pctRing = document.getElementById('pctRing');
+  const summaryDetail = document.getElementById('summaryDetail');
+  summaryBox.classList.remove('hidden');
+  pctRing.textContent = pct + '%';
+  pctRing.className = 'pct-ring ' + (pct >= 85 ? 'good' : pct >= 70 ? 'ok' : 'bad');
+  summaryDetail.innerHTML = `${pass} passed · ${fail} failed · ${warn} warnings<br/>${total} total tests · ${TESTS.filter(t=>t.cat.includes('Cross-Category')).length} negative/cross-category tests`;
+  summaryBox.scrollIntoView({behavior:'smooth'});
+
+  applyFilter();
+}
+
+function runSingleTest(t){
+  let laws;
+  try {
+    laws = window.analyzeMultipleLaws(t.query);
+  } catch(e) {
+    return { status:'fail', gotTop:'ERROR: '+e.message, gotConf:0, failReason:'analyzeMultipleLaws threw: '+e.message };
+  }
+
+  const top = laws[0];
+  const gotTop = top ? top.caseType : null;
+  const gotConf = top ? (top.confidence||0) : 0;
+  const allGotTypes = laws.map(l=>l.caseType);
+
+  // Check mustExclude
+  for(const ex of (t.mustExclude||[])){
+    if(allGotTypes.some(g => g.toLowerCase().includes(ex.toLowerCase().substring(0,20)))){
+      return { status:'fail', gotTop, gotConf, failReason:`MUST NOT match "${ex}" but it did` };
+    }
+  }
+
+  // Negative test (expectedTop is null)
+  if(t.expectedTop === null){
+    // Should have no high-confidence result
+    if(top && gotConf >= 40){
+      return { status:'warn', gotTop, gotConf, warnReason:`Non-legal query returned "${gotTop}" @ ${gotConf}%` };
+    }
+    return { status:'pass', gotTop, gotConf };
+  }
+
+  // Check expectedTop appears in top 3
+  const top3 = laws.slice(0,3).map(l=>l.caseType.toLowerCase());
+  const expectedNorm = t.expectedTop.toLowerCase();
+  const inTop1 = gotTop && gotTop.toLowerCase() === expectedNorm;
+  const inTop3 = top3.some(g => g === expectedNorm);
+
+  if(!inTop3){
+    return { status:'fail', gotTop, gotConf, failReason:`Expected "${t.expectedTop}" not in top 3. Got: ${allGotTypes.slice(0,3).join(' | ')}` };
+  }
+
+  // Check mustInclude
+  for(const inc of (t.mustInclude||[])){
+    if(!allGotTypes.some(g => g.toLowerCase().includes(inc.toLowerCase().substring(0,20)))){
+      return { status:'warn', gotTop, gotConf, warnReason:`Expected "${inc}" to also appear but it didn't` };
+    }
+  }
+
+  if(!inTop1){
+    return { status:'warn', gotTop, gotConf, warnReason:`"${t.expectedTop}" in top 3 but not #1 (got "${gotTop}")` };
+  }
+
+  return { status:'pass', gotTop, gotConf };
+}
+
+function setFilter(f, el){
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  applyFilter();
+}
+
+function applyFilter(){
+  const search = (document.getElementById('searchInput').value||'').toLowerCase();
+  document.querySelectorAll('.test-table tbody tr').forEach(tr => {
+    const status = tr.className;
+    const query = tr.getAttribute('data-query')||'';
+    const expected = tr.getAttribute('data-expected')||'';
+    const matchFilter = currentFilter === 'all' || status === currentFilter;
+    const matchSearch = !search || query.includes(search) || expected.includes(search);
+    tr.classList.toggle('hidden', !matchFilter || !matchSearch);
+  });
+}
+
+function resetTests(){
+  results = {};
+  document.querySelectorAll('.test-table tbody tr').forEach(tr => {
+    const id = tr.id.replace('tr_','');
+    tr.className = 'pending';
+    const got = document.getElementById('got_'+id);
+    const conf = document.getElementById('conf_'+id);
+    const stat = document.getElementById('status_'+id);
+    if(got) got.textContent = '—';
+    if(conf) conf.textContent = '—';
+    if(stat) stat.innerHTML = '<span class="badge-pending">PENDING</span>';
+  });
+  document.getElementById('statPass').textContent = 0;
+  document.getElementById('statFail').textContent = 0;
+  document.getElementById('statWarn').textContent = 0;
+  document.getElementById('progressBar').style.width = '0';
+  document.getElementById('progressLabel').textContent = 'Click "Run All Tests" to begin';
+  document.getElementById('summaryBox').classList.add('hidden');
+  applyFilter();
+}
+
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// Init
+buildUI();
+</script>
+</body>
+</html>
